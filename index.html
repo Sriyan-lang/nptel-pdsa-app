@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>NPTEL PDSA Python Mastery</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-badge">Py</div>
+        <div>
+          <div class="brand-title">PDSA Mastery</div>
+          <div class="brand-sub">NPTEL Python Prep</div>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="classes">
+          <span class="nav-icon">📚</span>
+          <span>All 45 Classes</span>
+        </button>
+        <button class="nav-btn" data-view="weekend">
+          <span class="nav-icon">🗓️</span>
+          <span>Weekend Quizzes</span>
+        </button>
+        <button class="nav-btn" data-view="certification">
+          <span class="nav-icon">🎓</span>
+          <span>Certification Mock</span>
+        </button>
+        <button class="nav-btn" data-view="mistakes">
+          <span class="nav-icon">🎯</span>
+          <span>Mistake Review</span>
+          <span class="pill-count hidden" id="mistake-badge">0</span>
+        </button>
+        <button class="nav-btn" data-view="lab">
+          <span class="nav-icon">💻</span>
+          <span>Python Templates</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-toggle-card">
+          <div class="mode-toggle-row">
+            <span class="mode-label">Strict Successive Mode</span>
+            <label class="switch">
+              <input type="checkbox" id="strict-mode-toggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="mode-hint">Locks Medium/Hard until previous tier is passed.</p>
+        </div>
+        <button class="btn-ghost btn-sm full-width" id="btn-mobile-link">🔗 Share / Mobile</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <span class="course-chip">Programming, Data Structures &amp; Algorithms using Python</span>
+        </div>
+        <div class="topbar-right">
+          <div class="stat-chip" id="top-xp-chip">XP: 0</div>
+          <button class="btn-ghost btn-sm mobile-only" id="btn-mobile-link-top">🔗 Share</button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <!-- Views rendered dynamically by app.js -->
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bnav-btn active" data-view="dashboard">
+        <span>📊</span>
+        <small>Home</small>
+      </button>
+      <button class="bnav-btn" data-view="classes">
+        <span>📚</span>
+        <small>Classes</small>
+      </button>
+      <button class="bnav-btn" data-view="weekend">
+        <span>🗓️</span>
+        <small>Weekend</small>
+      </button>
+      <button class="bnav-btn" data-view="certification">
+        <span>🎓</span>
+        <small>Exam</small>
+      </button>
+      <button class="bnav-btn" data-view="lab">
+        <span>💻</span>
+        <small>Code</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal for Share / Mobile Install -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-title">Share &amp; Mobile App</h3>
+        <button class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

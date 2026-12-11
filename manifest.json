@@ -1,0 +1,16 @@
+{
+  "name": "NPTEL PDSA Python Mastery",
+  "short_name": "PDSA Python",
+  "description": "Progressive class-by-class, weekend, and certification prep quizzes for NPTEL Programming, Data Structures and Algorithms using Python.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
