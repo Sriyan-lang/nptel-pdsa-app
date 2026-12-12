@@ -1,0 +1,744 @@
+{
+  "week": 4,
+  "title": "Merge Sort, Quicksort, Tuples, Dictionaries & List Comprehensions",
+  "summary": "Divide-and-conquer sorting and recurrence analysis, immutable tuples, dictionaries, default/keyword arguments, map/filter, and list comprehensions.",
+  "examWeight": "Very High Weight (~18% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Merge Sort vs Quicksort",
+      "points": [
+        "Merge Sort: always O(n log n) (best, avg, worst), stable, requires O(n) extra space for merging.",
+        "Quicksort: O(n log n) average, O(n^2) worst case (already sorted or reverse sorted when picking first/last element as pivot!), in-place O(log n) stack space, unstable.",
+        "Randomizing pivot (or shuffling input) makes Quicksort O(n log n) expected time on all inputs."
+      ]
+    },
+    {
+      "heading": "Tuples, Dictionaries, Functions & Comprehensions",
+      "points": [
+        "Tuples `(1,)` need a trailing comma for singletons! `(1)` is just int `1`. Tuples are immutable and hashable (can be dict keys).",
+        "Dictionaries map immutable keys to values in O(1) average time. Lists CANNOT be dict keys (`TypeError: unhashable type: 'list'`).",
+        "NEVER use mutable default arguments like `def f(x, l=[]):` — the default list is shared across calls!",
+        "`[expr for x in seq if cond]` combines map and filter cleanly."
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w4-c1",
+      "classNumber": 1,
+      "title": "Mergesort",
+      "duration": "24 min",
+      "keyConcepts": ["Divide and conquer", "Merge two sorted lists", "Stability", "Out-of-place merging"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c1-e1",
+            "question": "Which algorithmic paradigm does Merge Sort use?",
+            "code": "",
+            "options": ["Divide and Conquer", "Greedy", "Backtracking", "Dynamic Programming"],
+            "answer": 0,
+            "explanation": "Merge Sort divides the list into two halves, recursively sorts each half, and merges the two sorted halves.",
+            "certificationTip": "Both Merge Sort and Quicksort are Divide & Conquer algorithms."
+          },
+          {
+            "id": "w4-c1-e2",
+            "question": "When merging two sorted lists A (length m) and B (length n) into C, what is the time complexity of the `merge(A, B)` step?",
+            "code": "",
+            "options": ["O(m + n)", "O(m * n)", "O(log(m + n))", "O((m + n)^2)"],
+            "answer": 0,
+            "explanation": "Using two index pointers i and j, each comparison advances either i or j by 1, taking at most m + n steps.",
+            "certificationTip": "Linear-time merging is what makes Merge Sort O(n log n)."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c1-m1",
+            "question": "In `merge(A, B)` for ascending Merge Sort, if `A[i] == B[j]`, which element should be copied first to preserve STABILITY?",
+            "code": "",
+            "options": [
+              "A[i] (from the left half)",
+              "B[j] (from the right half)",
+              "Either one randomly",
+              "Skip both"
+            ],
+            "answer": 0,
+            "explanation": "Elements in A originally appeared before elements in B. Choosing A[i] on ties (`A[i] <= B[j]`) keeps equal keys in their original order.",
+            "certificationTip": "Use `<=` (take from left half on tie) to guarantee stability!"
+          },
+          {
+            "id": "w4-c1-m2",
+            "question": "If you use `merge([1, 4, 7], [2, 3, 8, 9])`, after the first 4 elements are placed into C (`[1, 2, 3, 4]`), what are the pointer indices `(i, j)`?",
+            "code": "",
+            "options": ["i = 2, j = 2", "i = 1, j = 3", "i = 2, j = 3", "i = 3, j = 1"],
+            "answer": 0,
+            "explanation": "1 came from A (i->1), 2 from B (j->1), 3 from B (j->2), 4 from A (i->2). Next comparison compares A[2]=7 and B[2]=8.",
+            "certificationTip": "Two-pointer merge traces are common NPTEL questions."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c1-h1",
+            "question": "In NPTEL's `mergesort(A, left, right)` returning a new merged list, why can't Merge Sort easily run purely in-place with O(1) extra space like Insertion Sort?",
+            "code": "",
+            "options": [
+              "Standard merging of two adjacent sorted subarrays requires an auxiliary buffer of size O(n)",
+              "Python lists do not support swapping",
+              "Recursion depth is O(n)",
+              "Lists cannot be sliced in half"
+            ],
+            "answer": 0,
+            "explanation": "Merging two contiguous sorted halves cleanly in O(n) time requires O(n) temporary space.",
+            "certificationTip": "Trade-off: Merge Sort guarantees O(n log n) worst-case time at the cost of O(n) auxiliary space."
+          },
+          {
+            "id": "w4-c1-h2",
+            "question": "How many elements are in the two halves when `mergesort` splits a list of length 7 at `mid = len(L) // 2`?",
+            "code": "",
+            "options": [
+              "Left has 3 elements, Right has 4 elements",
+              "Left has 4 elements, Right has 3 elements",
+              "Left has 3 elements, Right has 3 elements",
+              "Left has 2 elements, Right has 5 elements"
+            ],
+            "answer": 0,
+            "explanation": "7 // 2 = 3, so `L[:3]` has 3 elements and `L[3:]` has 4 elements.",
+            "certificationTip": "Verify slice lengths carefully for odd n."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w4-c2",
+      "classNumber": 2,
+      "title": "Mergesort, analysis",
+      "duration": "19 min",
+      "keyConcepts": ["Recurrence T(n) = 2T(n/2) + n", "Recursion tree depth log n", "Work per level n", "Set union/intersection via merge"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c2-e1",
+            "question": "What recurrence relation describes the running time of Merge Sort on an input of size n?",
+            "code": "",
+            "options": [
+              "T(n) = 2T(n/2) + cn",
+              "T(n) = T(n-1) + cn",
+              "T(n) = T(n/2) + c",
+              "T(n) = 2T(n-1) + c"
+            ],
+            "answer": 0,
+            "explanation": "Merge Sort makes 2 recursive calls of size n/2 and merges in O(n) time, giving T(n) = 2T(n/2) + cn = O(n log n).",
+            "certificationTip": "Memorize: T(n) = T(n/2) + c -> O(log n); T(n) = 2T(n/2) + cn -> O(n log n)."
+          },
+          {
+            "id": "w4-c2-e2",
+            "question": "In the recursion tree for Merge Sort on n = 16 elements, how much total merge work is done at EACH level of the tree?",
+            "code": "",
+            "options": ["O(n) at every level", "O(log n) at every level", "O(1) at every level", "O(n^2) at every level"],
+            "answer": 0,
+            "explanation": "Level 0 merges 16; Level 1 merges 8+8=16; Level 2 merges 4+4+4+4=16; across log2(n) levels, each level sums to n.",
+            "certificationTip": "n work per level × log2(n) levels = O(n log n)."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c2-m1",
+            "question": "What is the BEST-case time complexity of Merge Sort (on an already-sorted list)?",
+            "code": "",
+            "options": ["O(n log n)", "O(n)", "O(log n)", "O(n^2)"],
+            "answer": 0,
+            "explanation": "Standard Merge Sort always splits all the way down to size 1 and merges back up, taking Theta(n log n) in best, average, and worst cases.",
+            "certificationTip": "Merge Sort does NOT speed up to O(n) on already-sorted arrays (unless explicitly optimized, and even then only in special variants)."
+          },
+          {
+            "id": "w4-c2-m2",
+            "question": "If Merge Sort takes 2 seconds for n = 100,000, roughly how long will it take for n = 1,000,000 (10x larger)?",
+            "code": "",
+            "options": [
+              "About 24 seconds (roughly 12x)",
+              "About 200 seconds (100x)",
+              "About 4 seconds (2x)",
+              "About 2000 seconds"
+            ],
+            "answer": 0,
+            "explanation": "Ratio = (10^6 * log2(10^6)) / (10^5 * log2(10^5)) ≈ 10 * (20 / 16.6) ≈ 12. So ~24 seconds, unlike O(n^2) which would jump 100x to 200s!",
+            "certificationTip": "Scaling ratio questions test real understanding of O(n log n) vs O(n^2)."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c2-h1",
+            "question": "In NPTEL Week 4 Lecture 2, Prof. Mukund notes that merging two sorted lists can also compute list union/difference/intersection without duplicates. What is the time complexity of finding the intersection of two UNSORTED lists of size n by sorting first and merging?",
+            "code": "",
+            "options": ["O(n log n)", "O(n^2)", "O(n)", "O(log n)"],
+            "answer": 0,
+            "explanation": "Sorting each list takes O(n log n), and scanning/merging both sorted lists to find common elements takes O(n). Total: O(n log n).",
+            "certificationTip": "Much faster than O(n^2) nested loops!"
+          },
+          {
+            "id": "w4-c2-h2",
+            "question": "What does `T(n) = 2T(n/2) + O(1)` (no linear merge work, just splitting) solve to?",
+            "code": "",
+            "options": ["O(n)", "O(n log n)", "O(log n)", "O(n^2)"],
+            "answer": 0,
+            "explanation": "A binary tree of n leaves has O(n) nodes total; with O(1) work per node, total work is O(n) (dominated by the leaves!).",
+            "certificationTip": "Be careful not to blindly answer O(n log n) whenever you see 2T(n/2)!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w4-c3",
+      "classNumber": 3,
+      "title": "Quicksort",
+      "duration": "23 min",
+      "keyConcepts": ["Pivot selection", "In-place partitioning", "Yellow/Green pointer partitioning", "Recursive calls"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c3-e1",
+            "question": "In Quicksort, what is the role of the `partition` step?",
+            "code": "",
+            "options": [
+              "Rearrange elements so everything <= pivot is on its left and > pivot is on its right",
+              "Find the global median in O(1)",
+              "Merge two sorted halves",
+              "Heapify the array"
+            ],
+            "answer": 0,
+            "explanation": "Partitioning places the pivot in its final sorted position with smaller elements to its left and larger elements to its right.",
+            "certificationTip": "After partition, the pivot is already at its final sorted index!"
+          },
+          {
+            "id": "w4-c3-e2",
+            "question": "Unlike Merge Sort, does Quicksort need an auxiliary O(n) array to combine results?",
+            "code": "",
+            "options": [
+              "No, Quicksort partitions in-place and needs no merge step",
+              "Yes, it needs O(n^2) extra space",
+              "Yes, it allocates a new list on every swap",
+              "Only when input length is odd"
+            ],
+            "answer": 0,
+            "explanation": "Once partitioned around the pivot and both sides are recursively sorted in place, the whole array is sorted.",
+            "certificationTip": "In-place sorting saves memory and improves cache locality."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c3-m1",
+            "question": "In NPTEL's Quicksort using `L[l]` (first element) as pivot with two pointers `yellow` and `green` (Lomuto-style from left), after scanning `L = [43, 32, 22, 78, 63, 57, 91, 13]` with pivot 43, where does `43` end up?",
+            "code": "",
+            "options": [
+              "At index 3 (with 3 elements < 43: 32, 22, 13 to its left)",
+              "At index 0",
+              "At index 4",
+              "At index 7"
+            ],
+            "answer": 0,
+            "explanation": "Exactly 3 elements are < 43 (32, 22, 13), so pivot 43 moves into index 3 after partitioning!",
+            "certificationTip": "Quick trick: count how many elements are strictly smaller than pivot to immediately know pivot's final index!"
+          },
+          {
+            "id": "w4-c3-m2",
+            "question": "In `quicksort(L, l, r)` using half-open `[l, r)`, why is the base case `if r - l <= 1: return`?",
+            "code": "",
+            "options": [
+              "A list of 0 or 1 element is already sorted",
+              "Because 2 elements cannot be partitioned",
+              "Because r - l == 0 raises IndexError",
+              "To skip odd-length arrays"
+            ],
+            "answer": 0,
+            "explanation": "Empty slices (0 elements) and singletons (1 element) require no sorting.",
+            "certificationTip": "Both `r - l == 0` and `r - l == 1` are base cases."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c3-h1",
+            "question": "Trace NPTEL's partition on `L = [30, 10, 50, 20, 40]` with `pivot = L[0] = 30`, `yellow = 1` (boundary of <= pivot), `green` scanning `1..4`. What is `L` right after swapping `L[0]` with `L[yellow - 1]`?",
+            "code": "yellow = l + 1\nfor green in range(l + 1, r):\n    if L[green] <= L[l]:\n        L[yellow], L[green] = L[green], L[yellow]\n        yellow += 1\nL[l], L[yellow - 1] = L[yellow - 1], L[l]",
+            "options": [
+              "[20, 10, 30, 50, 40]",
+              "[10, 20, 30, 50, 40]",
+              "[10, 20, 30, 40, 50]",
+              "[20, 10, 30, 40, 50]"
+            ],
+            "answer": 0,
+            "explanation": "green=1 (10<=30): swap(L[1],L[1]), yellow=2. green=2 (50>30): skip. green=3 (20<=30): swap L[2]=50 and L[3]=20 -> [30,10,20,50,40], yellow=3. green=4 (40>30): skip. Final swap L[0] with L[2]: [20, 10, 30, 50, 40].",
+            "certificationTip": "Exact step-by-step trace of NPTEL's yellow/green partition is a classic Week 4 certification question!"
+          },
+          {
+            "id": "w4-c3-h2",
+            "question": "What happens if `L` has all identical elements `[5, 5, 5, 5, 5]` in the `L[green] <= L[l]` partition above?",
+            "code": "",
+            "options": [
+              "Worst-case O(n^2) split: pivot lands at the very end leaving sizes n-1 and 0",
+              "Balanced 50-50 split",
+              "O(n) termination",
+              "Infinite recursion"
+            ],
+            "answer": 0,
+            "explanation": "Because `<=` matches every element, `yellow` advances to `n`, placing the pivot at `n - 1` and producing an unbalanced `(n-1, 0)` split at every level!",
+            "certificationTip": "3-way partitioning handles duplicate keys in O(n), whereas 2-way `<=` degrades to O(n^2)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w4-c4",
+      "classNumber": 4,
+      "title": "Quicksort analysis",
+      "duration": "18 min",
+      "keyConcepts": ["Worst case O(n^2)", "Average case O(n log n)", "Pivot randomization", "Quicksort vs Mergesort"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c4-e1",
+            "question": "What is the WORST-case time complexity of Quicksort (with deterministic first-element pivot)?",
+            "code": "",
+            "options": ["O(n^2)", "O(n log n)", "O(n)", "O(2^n)"],
+            "answer": 0,
+            "explanation": "When the pivot is consistently the minimum or maximum (e.g., sorted input with first-element pivot), partitions are 0 and n-1, yielding O(n^2).",
+            "certificationTip": "Sorted input is the WORST case for naive first-element-pivot Quicksort!"
+          },
+          {
+            "id": "w4-c4-e2",
+            "question": "What is the AVERAGE-case time complexity of Quicksort?",
+            "code": "",
+            "options": ["O(n log n)", "O(n^2)", "O(n)", "O(log n)"],
+            "answer": 0,
+            "explanation": "On random inputs or with random pivot selection, Quicksort takes O(n log n) expected time.",
+            "certificationTip": "In practice Quicksort often beats Merge Sort due to smaller constant factors and in-place operation."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c4-m1",
+            "question": "If Quicksort ALWAYS picks the first element as pivot, what happens when you pass an already-sorted list of 2,000 numbers in Python?",
+            "code": "",
+            "options": [
+              "O(n^2) time AND risk of RecursionError (recursion depth n = 2000 > ~1000)",
+              "Best-case O(n) time",
+              "O(n log n) time",
+              "Instant return"
+            ],
+            "answer": 0,
+            "explanation": "Each call reduces size by only 1 (0 elements left, n-1 elements right), causing O(n) recursion depth -> hits Python's ~1000 recursion limit!",
+            "certificationTip": "Randomizing the pivot (or shuffling the array first) prevents worst-case recursion depth on sorted inputs."
+          },
+          {
+            "id": "w4-c4-m2",
+            "question": "How does randomized Quicksort avoid deterministic O(n^2) bad inputs?",
+            "code": "",
+            "options": [
+              "By picking a random element in [l, r) and swapping it with L[l] before partitioning",
+              "By sorting the list with Insertion Sort first",
+              "By switching to Merge Sort on odd steps",
+              "By doubling the array size"
+            ],
+            "answer": 0,
+            "explanation": "Randomizing the pivot ensures no fixed input ordering (like sorted or reverse-sorted) consistently produces bad splits, giving O(n log n) expected time.",
+            "certificationTip": "Python's built-in `sorted()` / `.sort()` uses Timsort (hybrid Merge + Insertion Sort), guaranteed O(n log n) worst case."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c4-h1",
+            "question": "Suppose Quicksort always partitions the array into a 1:9 ratio (10% and 90% of elements) at every recursive step. What is the asymptotic time complexity?",
+            "code": "",
+            "options": ["O(n log n)", "O(n^2)", "O(n)", "O(n^1.5)"],
+            "answer": 0,
+            "explanation": "Even a fixed 1:9 split has depth log_{10/9}(n) = O(log n), with <= n work per level, giving O(n log n)!",
+            "certificationTip": "Any constant-fraction split yields O(n log n); only unbalanced splits like (1, n-1) give O(n^2)."
+          },
+          {
+            "id": "w4-c4-h2",
+            "question": "Why is Quicksort generally NOT stable?",
+            "code": "",
+            "options": [
+              "Swaps during partitioning can jump equal elements over one another",
+              "It does not compare elements",
+              "It uses random numbers",
+              "It cannot sort strings"
+            ],
+            "answer": 0,
+            "explanation": "Long-range swaps between `L[yellow]` and `L[green]` and the final pivot swap can reorder equal keys.",
+            "certificationTip": "When stability is required (e.g. multi-key sorting), prefer Merge Sort or Python's Timsort."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w4-c5",
+      "classNumber": 5,
+      "title": "Tuples and dictionaries",
+      "duration": "24 min",
+      "keyConcepts": ["Immutable tuples", "Singleton tuple (x,)", "Dictionary keys & O(1) lookup", "keys(), values(), items()"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c5-e1",
+            "question": "How do you create a tuple containing a SINGLE integer `5` in Python?",
+            "code": "",
+            "options": ["(5,)", "(5)", "[5]", "{5}"],
+            "answer": 0,
+            "explanation": "`(5)` is just the integer `5` in parentheses; the trailing comma in `(5,)` makes it a 1-element tuple.",
+            "certificationTip": "Singleton tuple `(5,)` vs `(5)` is a classic Python MCQ!"
+          },
+          {
+            "id": "w4-c5-e2",
+            "question": "Which of the following CANNOT be used as a dictionary key in Python?",
+            "code": "",
+            "options": ["[1, 2] (a list)", "(1, 2) (a tuple of ints)", "'abc' (a string)", "42 (an int)"],
+            "answer": 0,
+            "explanation": "Dictionary keys must be hashable (immutable). Lists are mutable and unhashable, raising TypeError.",
+            "certificationTip": "Tuples of immutables ARE valid dictionary keys!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c5-m1",
+            "question": "What is the output of the following dictionary code?",
+            "code": "d = {'a': 1, 'b': 2}\nprint(d.get('c', 0), 'b' in d, 2 in d)",
+            "options": ["0 True False", "None True True", "KeyError", "0 False True"],
+            "answer": 0,
+            "explanation": "d.get('c', 0) returns default 0 without KeyError. `in` on a dictionary checks KEYS only: 'b' is a key (True), 2 is only a value (False).",
+            "certificationTip": "`k in d` checks dictionary KEYS in O(1), never values!"
+          },
+          {
+            "id": "w4-c5-m2",
+            "question": "What does `t = (1, [2, 3]); t[1].append(4); print(t)` do?",
+            "code": "",
+            "options": [
+              "Prints (1, [2, 3, 4])",
+              "Raises TypeError because tuples are immutable",
+              "Prints (1, [2, 3])",
+              "Raises AttributeError"
+            ],
+            "answer": 0,
+            "explanation": "The tuple itself cannot have slots reassigned (`t[1] = ...` fails), but the list inside `t[1]` is still mutable and can be appended to! Note: such a tuple is NOT hashable.",
+            "certificationTip": "Tuple immutability applies to its element references, not inside mutable elements."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c5-h1",
+            "question": "What is printed by this dictionary loop?",
+            "code": "d = {}\nfor ch in 'abracadabra':\n    d[ch] = d.get(ch, 0) + 1\nprint(d['a'], len(d))",
+            "options": ["5 5", "5 11", "4 5", "KeyError"],
+            "answer": 0,
+            "explanation": "'abracadabra' has 5 'a's and 5 distinct letters ('a','b','r','c','d').",
+            "certificationTip": "Frequency counting with `d.get(k, 0) + 1` is an essential PDSA idiom."
+          },
+          {
+            "id": "w4-c5-h2",
+            "question": "What happens when running `d = {(1, [2]): 'x'}`?",
+            "code": "",
+            "options": [
+              "TypeError: unhashable type: 'list'",
+              "Creates a dictionary with 1 entry",
+              "Converts [2] to (2) automatically",
+              "SyntaxError"
+            ],
+            "answer": 0,
+            "explanation": "A tuple is only hashable if ALL its elements are recursively hashable. Since `[2]` is a list, `(1, [2])` cannot be hashed as a dict key.",
+            "certificationTip": "Tuples containing lists cannot be dict keys or set elements."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w4-c6",
+      "classNumber": 6,
+      "title": "Function definitions",
+      "duration": "20 min",
+      "keyConcepts": ["Default arguments", "Keyword arguments", "Passing functions as arguments", "Mutable default trap"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c6-e1",
+            "question": "In Python function definitions, where must parameters WITH default values appear relative to parameters WITHOUT default values?",
+            "code": "",
+            "options": [
+              "After all non-default parameters",
+              "Before all non-default parameters",
+              "In any order",
+              "Only at index 0"
+            ],
+            "answer": 0,
+            "explanation": "`def f(a=1, b):` is a SyntaxError; non-default parameters must precede default parameters.",
+            "certificationTip": "Same rule in calls: positional arguments must come before keyword arguments."
+          },
+          {
+            "id": "w4-c6-e2",
+            "question": "Can a Python function be passed as an argument to another function (e.g., `apply(f, x, n)`)?",
+            "code": "",
+            "options": [
+              "Yes, functions are first-class objects in Python",
+              "No, only integers and strings can be passed",
+              "Only using lambda",
+              "Only built-in functions"
+            ],
+            "answer": 0,
+            "explanation": "Functions in Python are first-class values that can be assigned to variables, stored in lists, and passed as arguments.",
+            "certificationTip": "Example from lecture: `def apply(f, x, n):` applies `f` n times."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c6-m1",
+            "question": "What does the following code print?",
+            "code": "def apply(f, x, n):\n    res = x\n    for _ in range(n):\n        res = f(res)\n    return res\n\ndef sq(k):\n    return k * k\n\nprint(apply(sq, 2, 3))",
+            "options": ["256", "16", "64", "6"],
+            "answer": 0,
+            "explanation": "Start 2 -> sq(2)=4 -> sq(4)=16 -> sq(16)=256.",
+            "certificationTip": "Notice `sq` is passed without `()` — passing `sq()` would call it immediately instead of passing the function object."
+          },
+          {
+            "id": "w4-c6-m2",
+            "question": "What is the output of `def power(x, p=2): return x ** p; print(power(3), power(2, 4))`?",
+            "code": "",
+            "options": ["9 16", "6 8", "TypeError", "9 4"],
+            "answer": 0,
+            "explanation": "power(3) uses default p=2 -> 9; power(2, 4) overrides p=4 -> 16.",
+            "certificationTip": "Keyword arguments let you pass parameters in any order by name."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c6-h1",
+            "question": "Watch out for Python's mutable default argument trap! What does this print?",
+            "code": "def add_item(val, lst=[]):\n    lst.append(val)\n    return lst\n\na = add_item(1)\nb = add_item(2)\nprint(a, b)",
+            "options": [
+              "[1, 2] [1, 2]",
+              "[1] [2]",
+              "[1] [1, 2]",
+              "TypeError"
+            ],
+            "answer": 0,
+            "explanation": "Default arguments are evaluated ONCE at `def` time, not per call! Both `a` and `b` mutate and reference the SAME default list `[1, 2]`.",
+            "certificationTip": "Always use `lst=None` and `if lst is None: lst = []` in real Python code!"
+          },
+          {
+            "id": "w4-c6-h2",
+            "question": "What happens when you call `f(1, a=2)` on `def f(a, b=3): return a + b`?",
+            "code": "",
+            "options": [
+              "TypeError: f() got multiple values for argument 'a'",
+              "Returns 3",
+              "Returns 5",
+              "Returns 4"
+            ],
+            "answer": 0,
+            "explanation": "Positional `1` already binds `a`, and keyword `a=2` tries to bind `a` a second time, raising TypeError.",
+            "certificationTip": "Check parameter names carefully when mixing positional and keyword arguments."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w4-c7",
+      "classNumber": 7,
+      "title": "List Comprehension",
+      "duration": "21 min",
+      "keyConcepts": ["map() and filter()", "List comprehension syntax", "Nested generators", "Pythagorean triples"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w4-c7-e1",
+            "question": "What does `[x * x for x in range(5) if x % 2 == 1]` evaluate to?",
+            "code": "",
+            "options": ["[1, 9]", "[0, 4, 16]", "[1, 3]", "[1, 9, 25]"],
+            "answer": 0,
+            "explanation": "From range(5) = 0,1,2,3,4, odd values are 1 and 3; squaring them produces [1, 9].",
+            "certificationTip": "Filter `if` runs first, then `x * x` transforms each kept element."
+          },
+          {
+            "id": "w4-c7-e2",
+            "question": "In Python 3, `map(f, l)` and `filter(p, l)` return lazy iterators rather than lists. How do you view all elements as a list?",
+            "code": "",
+            "options": ["list(map(f, l))", "map(f, l).toList()", "arr(map(f, l))", "str(map(f, l))"],
+            "answer": 0,
+            "explanation": "Wrap map/filter with `list(...)` in Python 3, or use a list comprehension directly.",
+            "certificationTip": "List comprehensions are usually cleaner and faster than `list(map(...))`."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w4-c7-m1",
+            "question": "What does `[(x, y) for x in [1, 2] for y in [3, 4]]` evaluate to?",
+            "code": "",
+            "options": [
+              "[(1, 3), (1, 4), (2, 3), (2, 4)]",
+              "[(1, 3), (2, 4)]",
+              "[[1, 3], [2, 4]]",
+              "[(3, 1), (4, 1), (3, 2), (4, 2)]"
+            ],
+            "answer": 0,
+            "explanation": "Multiple `for` clauses execute left-to-right like nested loops: outer `for x in [1, 2]`, inner `for y in [3, 4]`.",
+            "certificationTip": "Read multiple `for` clauses left to right as outer-to-inner loops."
+          },
+          {
+            "id": "w4-c7-m2",
+            "question": "What does `[[0 for i in range(3)] for j in range(2)]` create?",
+            "code": "",
+            "options": [
+              "[[0, 0, 0], [0, 0, 0]] (2 independent rows of 3 zeros)",
+              "[[0, 0], [0, 0], [0, 0]]",
+              "[0, 0, 0, 0, 0, 0]",
+              "A 2x3 matrix sharing aliased rows"
+            ],
+            "answer": 0,
+            "explanation": "The outer comprehension runs `[0 for i in range(3)]` twice, creating two SEPARATE inner lists (unlike `[[0]*3]*2`, which aliases rows!).",
+            "certificationTip": "CRITICAL NPTEL Week 4 point: `[[0]*3]*2` creates aliased rows! Always use a comprehension `[[0]*3 for _ in range(2)]`."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w4-c7-h1",
+            "question": "Compare these two ways to initialize a 2x2 zero matrix. What is printed?",
+            "code": "a = [[0] * 2] * 2\nb = [[0] * 2 for _ in range(2)]\na[0][0] = 7\nb[0][0] = 7\nprint(a, b)",
+            "options": [
+              "[[7, 0], [7, 0]] [[7, 0], [0, 0]]",
+              "[[7, 0], [0, 0]] [[7, 0], [0, 0]]",
+              "[[7, 0], [7, 0]] [[7, 0], [7, 0]]",
+              "[[0, 0], [0, 0]] [[7, 0], [0, 0]]"
+            ],
+            "answer": 0,
+            "explanation": "`[[0] * 2] * 2` duplicates the REFERENCE to the same row `[0, 0]`, so setting `a[0][0] = 7` changes both rows! The comprehension creates distinct rows.",
+            "certificationTip": "One of the most famous Week 4 & Week 8 DP initialization bugs in NPTEL!"
+          },
+          {
+            "id": "w4-c7-h2",
+            "question": "What is the length of `[(x, y, z) for x in range(1, 10) for y in range(x, 10) for z in range(y, 10) if x*x + y*y == z*z]`?",
+            "code": "",
+            "options": ["1", "2", "3", "4"],
+            "answer": 0,
+            "explanation": "Check Pythagorean triples with 1 <= x <= y <= z <= 9: (3, 4, 5) works (9+16=25). Next is (6, 8, 10), but z=10 is excluded by range(y, 10)! So length is 1.",
+            "certificationTip": "Watch upper bounds of `range(..., 10)` (stops at 9)!"
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w4-weekend",
+    "title": "Week 4 Weekend Assessment: Merge/Quicksort, Dicts & Comprehensions",
+    "timeLimitMinutes": 35,
+    "levels": {
+      "easy": [
+        {
+          "id": "w4-wq-e1",
+          "question": "Which sorting algorithm guarantees O(n log n) in the worst case?",
+          "code": "",
+          "options": ["Merge Sort", "Quicksort (naive first-element pivot)", "Selection Sort", "Insertion Sort"],
+          "answer": 0,
+          "explanation": "Merge Sort always splits in half and merges in O(n), guaranteeing O(n log n) worst-case time.",
+          "certificationTip": "Naive Quicksort is O(n^2) worst case; Merge Sort is O(n log n) worst case."
+        },
+        {
+          "id": "w4-wq-e2",
+          "question": "What is `type((10))` vs `type((10,))`?",
+          "code": "",
+          "options": ["int and tuple", "tuple and tuple", "int and int", "tuple and list"],
+          "answer": 0,
+          "explanation": "Without a trailing comma, `(10)` is just a parenthesized int; `(10,)` is a 1-element tuple.",
+          "certificationTip": "Always include a trailing comma for 1-element tuples."
+        },
+        {
+          "id": "w4-wq-e3",
+          "question": "What does `[x + 1 for x in [10, 20, 30]]` evaluate to?",
+          "code": "",
+          "options": ["[11, 21, 31]", "[10, 20, 30]", "[1, 2, 3]", "11"],
+          "answer": 0,
+          "explanation": "Applies x + 1 to each element of [10, 20, 30].",
+          "certificationTip": "Basic list comprehension mapping."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w4-wq-m1",
+          "question": "Which input makes deterministic first-element-pivot Quicksort hit its O(n^2) worst case?",
+          "code": "",
+          "options": [
+            "An already-sorted list [1, 2, 3, ..., n]",
+            "A random permutation",
+            "Median element at index 0 followed by balanced halves",
+            "Only lists of prime length"
+          ],
+          "answer": 0,
+          "explanation": "In a sorted list, the first element is always the minimum, giving empty left partition and n-1 right partition.",
+          "certificationTip": "Reverse-sorted input also hits O(n^2) with first-element pivot!"
+        },
+        {
+          "id": "w4-wq-m2",
+          "question": "What is printed by:",
+          "code": "d = {'x': 1, 'y': 2}\nd['x'] = d.get('z', 5)\nprint(d)",
+          "options": [
+            "{'x': 5, 'y': 2}",
+            "{'x': 1, 'y': 2, 'z': 5}",
+            "KeyError",
+            "{'x': None, 'y': 2}"
+          ],
+          "answer": 0,
+          "explanation": "d.get('z', 5) returns 5 without inserting 'z', and assigns d['x'] = 5.",
+          "certificationTip": "d.get() never mutates the dictionary."
+        },
+        {
+          "id": "w4-wq-m3",
+          "question": "What does `list(filter(lambda x: x > 3, map(lambda x: x * 2, [1, 2, 3])))` return?",
+          "code": "",
+          "options": ["[4, 6]", "[2, 4, 6]", "[6]", "[3]"],
+          "answer": 0,
+          "explanation": "map doubles [1, 2, 3] to [2, 4, 6]; filter keeps values > 3 -> [4, 6].",
+          "certificationTip": "Equivalent comprehension: `[x * 2 for x in [1, 2, 3] if x * 2 > 3]`."
+        }
+      ],
+      "hard": [
+        {
+          "id": "w4-wq-h1",
+          "question": "What is printed by this code?",
+          "code": "triples = [(x, y) for x in range(3) for y in range(x)]\nprint(triples)",
+          "options": [
+            "[(1, 0), (2, 0), (2, 1)]",
+            "[(0, 0), (1, 0), (2, 0)]",
+            "[(0, 1), (0, 2), (1, 2)]",
+            "[]"
+          ],
+          "answer": 0,
+          "explanation": "x=0: range(0) empty. x=1: y=0 -> (1,0). x=2: y=0,1 -> (2,0), (2,1).",
+          "certificationTip": "Inner `for y in range(x)` can depend on the outer loop variable `x`!"
+        },
+        {
+          "id": "w4-wq-h2",
+          "question": "In NPTEL's Quicksort, suppose `L = [25, 10, 40, 15, 30]` is partitioned around pivot `L[0] = 25`. What are the two sublists passed to the two recursive Quicksort calls (excluding the pivot)?",
+          "code": "",
+          "options": [
+            "[15, 10] and [40, 30]",
+            "[10, 15] and [30, 40]",
+            "[10, 15, 25] and [40, 30]",
+            "[40, 30] and [15, 10]"
+          ],
+          "answer": 0,
+          "explanation": "Trace yellow/green: green=1(10<=25): swap(1,1), y=2. green=2(40>25): skip. green=3(15<=25): swap(2,3) -> [25,10,15,40,30], y=3. green=4(30>25): skip. Final swap L[0] & L[2]: [15, 10, 25, 40, 30]. Left is [15, 10], Right is [40, 30].",
+          "certificationTip": "Notice Quicksort left partition [15, 10] is NOT sorted yet after 1 partition!"
+        },
+        {
+          "id": "w4-wq-h3",
+          "question": "Which statement accurately compares Merge Sort and Quicksort in Python?",
+          "code": "",
+          "options": [
+            "Merge Sort has O(n log n) worst-case time and is stable, whereas standard Quicksort has O(n^2) worst-case time and is unstable",
+            "Quicksort is always faster than Merge Sort on sorted lists",
+            "Merge Sort sorts strictly in-place with O(1) auxiliary space",
+            "Quicksort is stable when using Lomuto partitioning"
+          ],
+          "answer": 0,
+          "explanation": "Merge Sort guarantees O(n log n) and stability (with O(n) extra space); Quicksort is in-place on average O(n log n) but O(n^2) worst-case and unstable.",
+          "certificationTip": "Know the exact trade-offs between Merge Sort and Quicksort."
+        }
+      ]
+    }
+  }
+}

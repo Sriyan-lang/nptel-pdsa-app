@@ -1,0 +1,639 @@
+{
+  "week": 5,
+  "title": "Exceptions, I/O, File Handling, Strings & Formatting",
+  "summary": "Handling runtime errors cleanly with try/except/else/finally, stdin/stdout, file modes & buffering, string methods, formatting, and pass/del/None.",
+  "examWeight": "Moderate Weight (~10% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Exception Handling Flow",
+      "points": [
+        "try: risky code -> except ErrorType: runs if that error occurred -> else: runs ONLY if NO exception occurred -> finally: ALWAYS runs (even after return!).",
+        "Bare `except:` catches everything; specific `except ValueError:` is safer and avoids hiding bugs."
+      ]
+    },
+    {
+      "heading": "Files, Strings, Formatting & Keywords",
+      "points": [
+        "File modes: 'r' (read), 'w' (write/truncate), 'a' (append). Always close() or use `with open(...) as f:`.",
+        "f.readline() includes the trailing '\\n'! Use .strip() or .rstrip('\\n').",
+        "String methods (.split, .join, .replace, .strip) NEVER mutate the original string — they return a new string.",
+        "`del d[k]` removes key `k` from dict `d`; `del l[i]` removes index `i` from list `l`; `None` represents absence of a value (`is None`)."
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w5-c1",
+      "classNumber": 1,
+      "title": "Exception Handling",
+      "duration": "22 min",
+      "keyConcepts": ["try / except", "else & finally blocks", "ValueError, ZeroDivisionError, KeyError", "Raising exceptions"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w5-c1-e1",
+            "question": "Which exception is raised when executing `int('abc')`?",
+            "code": "",
+            "options": ["ValueError", "TypeError", "SyntaxError", "NameError"],
+            "answer": 0,
+            "explanation": "'abc' is of the right type (str) but an invalid value for base-10 integer conversion, raising ValueError.",
+            "certificationTip": "Know standard Python exceptions: ValueError, TypeError, IndexError, KeyError, ZeroDivisionError."
+          },
+          {
+            "id": "w5-c1-e2",
+            "question": "In a `try / except / finally` block, when does the `finally` block execute?",
+            "code": "",
+            "options": [
+              "Always, whether an exception occurred or not",
+              "Only when no exception occurs",
+              "Only when an exception is caught",
+              "Only when an uncaught exception crashes the program"
+            ],
+            "answer": 0,
+            "explanation": "`finally` is guaranteed to execute regardless of whether an exception was raised or caught.",
+            "certificationTip": "`finally` is ideal for closing files or releasing resources."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w5-c1-m1",
+            "question": "What does the following code print?",
+            "code": "try:\n    x = 10 // 2\nexcept ZeroDivisionError:\n    print('E', end='')\nelse:\n    print('O', end='')\nfinally:\n    print('F', end='')",
+            "options": ["OF", "EF", "F", "EOF"],
+            "answer": 0,
+            "explanation": "10 // 2 succeeds (no exception), so `except` is skipped, `else` prints 'O', and `finally` prints 'F' -> 'OF'.",
+            "certificationTip": "`try ... else` runs only when the `try` block succeeds without exceptions."
+          },
+          {
+            "id": "w5-c1-m2",
+            "question": "Suppose `except ValueError:` is placed AFTER `except Exception:`. Which block catches a `ValueError`?",
+            "code": "",
+            "options": [
+              "except Exception: (because handlers are checked top-to-bottom and ValueError is a subclass of Exception)",
+              "except ValueError:",
+              "Both run sequentially",
+              "SyntaxError"
+            ],
+            "answer": 0,
+            "explanation": "Python matches the FIRST matching `except` clause in order. Always put more specific exceptions BEFORE general ones.",
+            "certificationTip": "Specific exceptions first, general `Exception` last!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w5-c1-h1",
+            "question": "What does `test()` return?",
+            "code": "def test():\n    try:\n        return 1\n    finally:\n        return 2\n\nprint(test())",
+            "options": ["2", "1", "None", "SyntaxError"],
+            "answer": 0,
+            "explanation": "Even when `try` executes `return 1`, Python runs `finally` before exiting the function, and `return 2` in `finally` overrides the pending return value!",
+            "certificationTip": "A `return` inside `finally` always wins over a `return` inside `try` or `except`."
+          },
+          {
+            "id": "w5-c1-h2",
+            "question": "What is printed by:",
+            "code": "for x in ['10', 'a', '0']:\n    try:\n        print(10 // int(x), end=' ')\n    except (ValueError, ZeroDivisionError):\n        print('X', end=' ')",
+            "options": ["1 X X ", "1 X 0 ", "1 a X ", "Raises ZeroDivisionError"],
+            "answer": 0,
+            "explanation": "'10' -> 10//10 = 1. 'a' -> int('a') raises ValueError -> X. '0' -> 10//0 raises ZeroDivisionError -> X.",
+            "certificationTip": "Multiple exceptions can be caught together as a tuple: `except (ValueError, ZeroDivisionError):`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w5-c2",
+      "classNumber": 2,
+      "title": "Standard input and output",
+      "duration": "18 min",
+      "keyConcepts": ["input() always returns str", "print() sep and end", "Parsing numbers", "EOF handling"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w5-c2-e1",
+            "question": "In Python 3, if the user types `42` at `x = input()`, what is `type(x)`?",
+            "code": "",
+            "options": ["str", "int", "float", "bool"],
+            "answer": 0,
+            "explanation": "`input()` ALWAYS returns a `str` in Python 3; wrap with `int(input())` to convert to an integer.",
+            "certificationTip": "Remember `input()` strips the trailing newline automatically."
+          },
+          {
+            "id": "w5-c2-e2",
+            "question": "What does `print(1, 2, 3, sep='-', end='!')` output?",
+            "code": "",
+            "options": ["1-2-3!", "1 2 3!", "1-2-3\\n!", "1,2,3!"],
+            "answer": 0,
+            "explanation": "`sep='-'` separates arguments with `-`, and `end='!'` replaces the default trailing newline with `!`.",
+            "certificationTip": "Default `sep` is `' '` (space) and default `end` is `'\\n'`."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w5-c2-m1",
+            "question": "Suppose the user enters `10 20 30` on a single line. Which expression produces `[10, 20, 30]` as integers?",
+            "code": "",
+            "options": [
+              "[int(x) for x in input().split()]",
+              "int(input().split())",
+              "list(input())",
+              "[int(x) for x in input()]"
+            ],
+            "answer": 0,
+            "explanation": "`input().split()` splits on whitespace into `['10', '20', '30']`, and the comprehension converts each to `int`.",
+            "certificationTip": "Standard competitive/NPTEL coding input pattern: `list(map(int, input().split()))`."
+          },
+          {
+            "id": "w5-c2-m2",
+            "question": "If the user enters `3.5` and you call `int(input())`, what happens?",
+            "code": "",
+            "options": [
+              "ValueError: invalid literal for int() with base 10: '3.5'",
+              "Returns 3",
+              "Returns 4",
+              "Returns 3.5"
+            ],
+            "answer": 0,
+            "explanation": "`int('3.5')` fails with ValueError because the string contains a decimal point (unlike `int(3.5)` which truncates a float).",
+            "certificationTip": "Convert string decimals via `int(float(s))` if truncation is desired."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w5-c2-h1",
+            "question": "What is the exact output of `print('A', 'B', sep='', end=''); print('C')`?",
+            "code": "",
+            "options": ["ABC", "A B C", "AB\\nC", "A BC"],
+            "answer": 0,
+            "explanation": "First print uses empty separator and empty ending -> 'AB'. Second print appends 'C' on the same line -> 'ABC'.",
+            "certificationTip": "Trace `sep` vs `end` carefully when multiple `print()` statements follow one another."
+          },
+          {
+            "id": "w5-c2-h2",
+            "question": "What exception does `input()` raise when reading past End-Of-File (EOF) in redirected input?",
+            "code": "",
+            "options": ["EOFError", "StopIteration", "IOError", "IndexError"],
+            "answer": 0,
+            "explanation": "`input()` raises `EOFError` on EOF, whereas `sys.stdin.readline()` returns an empty string `''`.",
+            "certificationTip": "Know `EOFError` for `input()` loops."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w5-c3",
+      "classNumber": 3,
+      "title": "Handling files",
+      "duration": "24 min",
+      "keyConcepts": ["open(filename, mode)", "'r', 'w', 'a' modes", "read, readline, readlines", "close & with statement"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w5-c3-e1",
+            "question": "What happens if you open an existing non-empty file with `open('notes.txt', 'w')`?",
+            "code": "",
+            "options": [
+              "Its existing contents are erased (truncated to 0 bytes) ready for writing",
+              "New writes are appended at the end",
+              "FileExistsError is raised",
+              "It opens in read-only mode"
+            ],
+            "answer": 0,
+            "explanation": "Mode `'w'` overwrites/truncates an existing file (or creates it if absent). Use `'a'` to append.",
+            "certificationTip": "Double-check `'w'` vs `'a'` in file questions!"
+          },
+          {
+            "id": "w5-c3-e2",
+            "question": "What happens if you open a non-existent file with `open('missing.txt', 'r')`?",
+            "code": "",
+            "options": [
+              "FileNotFoundError is raised",
+              "An empty file is created automatically",
+              "Returns None",
+              "Returns an empty string"
+            ],
+            "answer": 0,
+            "explanation": "Read mode `'r'` requires the file to exist; otherwise FileNotFoundError (subclass of OSError) is raised.",
+            "certificationTip": "Wrap `'r'` opens in `try ... except FileNotFoundError:` when file presence isn't guaranteed."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w5-c3-m1",
+            "question": "What is the difference between `f.read()` and `f.readlines()` on a file containing 3 lines?",
+            "code": "",
+            "options": [
+              "f.read() returns a single str of the whole file; f.readlines() returns a list of 3 strings (preserving '\\n')",
+              "Both return lists of strings",
+              "f.readlines() strips all '\\n' characters automatically",
+              "f.read() reads only 1 character"
+            ],
+            "answer": 0,
+            "explanation": "read() returns one string; readlines() returns a list of line strings, each ending with `'\\n'` (except possibly the last line).",
+            "certificationTip": "Remember `readlines()` keeps `'\\n'` at the end of lines!"
+          },
+          {
+            "id": "w5-c3-m2",
+            "question": "After `f.read()` reads the entire file to the end, what does a second call `f.read()` return without seeking/reopening?",
+            "code": "",
+            "options": ["'' (empty string)", "The entire file again", "None", "EOFError"],
+            "answer": 0,
+            "explanation": "The file pointer is now at EOF, so subsequent `read()` or `readline()` calls return `''` (empty string).",
+            "certificationTip": "EOF for file objects returns `''`, which is falsy in `while line:` loops."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w5-c3-h1",
+            "question": "Suppose `data.txt` has two lines: `'alpha\\n'` and `'beta'`. What does `len(f.readline())` return on the FIRST call?",
+            "code": "",
+            "options": ["6", "5", "4", "10"],
+            "answer": 0,
+            "explanation": "'alpha\\n' has 5 letters plus 1 newline character `'\\n'`, so its length is 6!",
+            "certificationTip": "Forgetting `'\\n'` in `readline()` length or string comparisons is a classic NPTEL trap."
+          },
+          {
+            "id": "w5-c3-h2",
+            "question": "Why is `with open('f.txt', 'w') as f:` recommended over manual `f = open(...); ...; f.close()`?",
+            "code": "",
+            "options": [
+              "It automatically flushes and closes the file even if an exception occurs inside the block",
+              "It prevents FileNotFoundError",
+              "It encrypts the file contents",
+              "It loads the file twice as fast into GPU"
+            ],
+            "answer": 0,
+            "explanation": "The context manager guarantees `f.close()` is called on exit (normal or exceptional), ensuring buffered writes are flushed to disk.",
+            "certificationTip": "Buffered writes might not appear on disk until `flush()` or `close()`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w5-c4",
+      "classNumber": 4,
+      "title": "String functions",
+      "duration": "22 min",
+      "keyConcepts": ["strip/lstrip/rstrip", "find/index", "replace", "split & join"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w5-c4-e1",
+            "question": "What does `'  hello  '.strip()` return?",
+            "code": "",
+            "options": ["'hello'", "'hello  '", "'  hello'", "'h e l l o'"],
+            "answer": 0,
+            "explanation": "`strip()` removes leading and trailing whitespace (spaces, tabs, newlines).",
+            "certificationTip": "lstrip() strips only left; rstrip() strips only right."
+          },
+          {
+            "id": "w5-c4-e2",
+            "question": "What does `'-'.join(['2026', '12', '11'])` return?",
+            "code": "",
+            "options": ["'2026-12-11'", "['2026', '-', '12', '-', '11']", "'-2026-12-11-'", "TypeError"],
+            "answer": 0,
+            "explanation": "`sep.join(list_of_strings)` concatenates elements using `sep` between consecutive items.",
+            "certificationTip": "All items inside the list passed to `.join()` must be strings!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w5-c4-m1",
+            "question": "What is the key difference between `s.find('xyz')` and `s.index('xyz')` when `'xyz'` is NOT in `s`?",
+            "code": "",
+            "options": [
+              "find() returns -1, whereas index() raises ValueError",
+              "Both return -1",
+              "find() raises ValueError, whereas index() returns None",
+              "Both return False"
+            ],
+            "answer": 0,
+            "explanation": "`s.find(sub)` returns -1 if not found; `s.index(sub)` raises `ValueError`.",
+            "certificationTip": "NPTEL Week 5 explicitly contrasts `find` (-1) vs `index` (ValueError)."
+          },
+          {
+            "id": "w5-c4-m2",
+            "question": "What does `'a  b\\tc'.split()` vs `'a  b  c'.split(' ')` return?",
+            "code": "",
+            "options": [
+              "['a', 'b', 'c'] and ['a', '', 'b', '', 'c']",
+              "['a', 'b', 'c'] and ['a', 'b', 'c']",
+              "['a', '', 'b', 'c'] and ['a', 'b', 'c']",
+              "TypeError"
+            ],
+            "answer": 0,
+            "explanation": "`.split()` with NO argument splits on arbitrary runs of whitespace and discards empties. `.split(' ')` splits on each single space, preserving empty strings `''` between consecutive spaces!",
+            "certificationTip": "Huge Python exam trap: `.split()` vs `.split(' ')`!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w5-c4-h1",
+            "question": "What is printed by the following code?",
+            "code": "s = 'banana'\nt = s.replace('na', 'NA', 1)\nprint(s, t)",
+            "options": [
+              "banana baNAna",
+              "baNANA baNANA",
+              "banana baNANA",
+              "baNAna baNAna"
+            ],
+            "answer": 0,
+            "explanation": "Strings are immutable so `s` stays 'banana'. The third argument `1` limits `replace` to the first occurrence only, giving 'baNAna'.",
+            "certificationTip": "Calling `s.replace(...)` without assigning it leaves `s` unchanged!"
+          },
+          {
+            "id": "w5-c4-h2",
+            "question": "What does `'xxhelloxx'.strip('x')` vs `'xyxhelloxy'.strip('xy')` return?",
+            "code": "",
+            "options": [
+              "'hello' and 'hello'",
+              "'helloxx' and 'helloxy'",
+              "'hello' and 'xhelloy'",
+              "TypeError"
+            ],
+            "answer": 0,
+            "explanation": "`strip(chars)` removes ANY leading or trailing characters present in the SET `chars` (not just the exact substring 'xy') until reaching a character not in `chars`.",
+            "certificationTip": "`strip('abc')` strips any combination of 'a', 'b', 'c' from both ends."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w5-c5",
+      "classNumber": 5,
+      "title": "Formatting printed output",
+      "duration": "17 min",
+      "keyConcepts": ["str.format()", "Positional & keyword placeholders", "Width & precision :.2f", "f-strings"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w5-c5-e1",
+            "question": "What does `'Sum = {0}, Product = {1}'.format(7, 12)` evaluate to?",
+            "code": "",
+            "options": [
+              "'Sum = 7, Product = 12'",
+              "'Sum = 12, Product = 7'",
+              "'Sum = {0}, Product = {1}'",
+              "IndexError"
+            ],
+            "answer": 0,
+            "explanation": "{0} is replaced by the 0th argument (7) and {1} by the 1st argument (12).",
+            "certificationTip": "Positional indices allow reusing or reordering arguments."
+          },
+          {
+            "id": "w5-c5-e2",
+            "question": "What does `'{:.2f}'.format(3.14159)` output?",
+            "code": "",
+            "options": ["'3.14'", "'3.14159'", "'3.1'", "'03.14'"],
+            "answer": 0,
+            "explanation": "`.2f` formats a floating-point number with exactly 2 digits after the decimal point.",
+            "certificationTip": "`f` = fixed-point float; `d` = decimal integer."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w5-c5-m1",
+            "question": "What does `'|{0:5d}|{1:05d}|'.format(42, 42)` produce?",
+            "code": "",
+            "options": [
+              "'|   42|00042|'",
+              "'|42   |42000|'",
+              "'|00042|   42|'",
+              "'|42|42|'"
+            ],
+            "answer": 0,
+            "explanation": "Numbers right-align by default: `:5d` pads with spaces to width 5 (`   42`), while `:05d` pads with leading zeros (`00042`).",
+            "certificationTip": "Numbers default to right-aligned; strings default to left-aligned in `.format()`!"
+          },
+          {
+            "id": "w5-c5-m2",
+            "question": "What does `'{1} before {0}'.format('B', 'A')` output?",
+            "code": "",
+            "options": ["'A before B'", "'B before A'", "ValueError", "'1 before 0'"],
+            "answer": 0,
+            "explanation": "Argument 1 is 'A' and argument 0 is 'B', producing 'A before B'.",
+            "certificationTip": "Check placeholder numbers carefully!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w5-c5-h1",
+            "question": "What is the exact output of `'[{:<5}] [{:>5}]'.format('hi', 7)`?",
+            "code": "",
+            "options": [
+              "'[hi   ] [    7]'",
+              "'[   hi] [7    ]'",
+              "'[hi] [7]'",
+              "'[  hi ] [  7  ]'"
+            ],
+            "answer": 0,
+            "explanation": "`<5` left-aligns in width 5 (`hi   `), `>5` right-aligns in width 5 (`    7`). `^5` would center-align.",
+            "certificationTip": "`<` left, `>` right, `^` center."
+          },
+          {
+            "id": "w5-c5-h2",
+            "question": "What does `'{{}} {0}'.format(5)` produce?",
+            "code": "",
+            "options": ["'{} 5'", "'5 5'", "ValueError", "'{0} 5'"],
+            "answer": 0,
+            "explanation": "Doubled braces `{{}}` escape literal `{}` in `.format()` strings, so the result is `'{} 5'`.",
+            "certificationTip": "To print literal `{` or `}` inside `.format()` or f-strings, double them `{{` and `}}`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w5-c6",
+      "classNumber": 6,
+      "title": "pass, del() and None",
+      "duration": "14 min",
+      "keyConcepts": ["pass null statement", "del on lists/dicts/variables", "NoneType & is None", "Safe deletion"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w5-c6-e1",
+            "question": "What does the `pass` statement do in Python?",
+            "code": "",
+            "options": [
+              "Nothing — it acts as a syntactic placeholder where a statement is required",
+              "Skips to the next loop iteration",
+              "Exits the function returning None",
+              "Deletes a variable"
+            ],
+            "answer": 0,
+            "explanation": "`pass` is a no-op statement used inside empty `if`, `def`, `class`, or `except` blocks.",
+            "certificationTip": "Do not confuse `pass` (do nothing) with `continue` (next loop iteration)."
+          },
+          {
+            "id": "w5-c6-e2",
+            "question": "What is the recommended Pythonic way to test if variable `x` equals `None`?",
+            "code": "",
+            "options": ["if x is None:", "if x === None:", "if x in None:", "if type(x) == 'None':"],
+            "answer": 0,
+            "explanation": "`None` is a singleton object in Python, so identity check `x is None` (or `x is not None`) is idiomatic and fast.",
+            "certificationTip": "Always use `is None` / `is not None`."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w5-c6-m1",
+            "question": "What is printed by the following `del` operations?",
+            "code": "l = [10, 20, 30, 40]\ndel l[1:3]\nprint(l)",
+            "options": ["[10, 40]", "[10, 30, 40]", "[20, 30]", "TypeError"],
+            "answer": 0,
+            "explanation": "`del l[1:3]` deletes slice indices 1 and 2 (20 and 30) from the list in place, leaving `[10, 40]`.",
+            "certificationTip": "`del` works on list indices, list slices, dictionary keys, and variable names."
+          },
+          {
+            "id": "w5-c6-m2",
+            "question": "What happens if you run `x = 10; del x; print(x)`?",
+            "code": "",
+            "options": [
+              "NameError: name 'x' is not defined",
+              "Prints None",
+              "Prints 0",
+              "TypeError"
+            ],
+            "answer": 0,
+            "explanation": "`del x` unbinds the name `x` from the current scope, so accessing `x` afterwards raises NameError.",
+            "certificationTip": "`del` removes the name binding (or container item), not necessarily other aliases."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w5-c6-h1",
+            "question": "What is printed by:",
+            "code": "a = [1, 2, 3]\nb = a\ndel a\nprint(b)",
+            "options": [
+              "[1, 2, 3]",
+              "NameError: name 'b' is not defined",
+              "None",
+              "[]"
+            ],
+            "answer": 0,
+            "explanation": "`del a` only deletes the name `a`, not the underlying list object! Since `b` still references `[1, 2, 3]`, `print(b)` prints `[1, 2, 3]`.",
+            "certificationTip": "Python garbage-collects an object only when all references to it are gone."
+          },
+          {
+            "id": "w5-c6-h2",
+            "question": "In `d = {'a': 1, 'b': 2}`, compare `del d['a']` vs `d.pop('a')`. Which statement is accurate?",
+            "code": "",
+            "options": [
+              "Both remove key 'a' (and raise KeyError if missing), but `d.pop('a')` also returns the removed value 1",
+              "del d['a'] returns 1",
+              "d.pop('a') leaves 'a' in the dictionary",
+              "del d['a'] never raises KeyError"
+            ],
+            "answer": 0,
+            "explanation": "`del` is a statement (returns nothing); `d.pop(k)` removes and returns the value (and accepts an optional default `d.pop(k, None)`).",
+            "certificationTip": "Use `d.pop(k, default)` to avoid KeyError when deleting optional keys."
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w5-weekend",
+    "title": "Week 5 Weekend Assessment: Exceptions, Files & String Formatting",
+    "timeLimitMinutes": 30,
+    "levels": {
+      "easy": [
+        {
+          "id": "w5-wq-e1",
+          "question": "Which file mode opens a file to ADD content at the end without erasing existing contents?",
+          "code": "",
+          "options": ["'a'", "'w'", "'r'", "'x'"],
+          "answer": 0,
+          "explanation": "`'a'` stands for append mode.",
+          "certificationTip": "'r'=read, 'w'=overwrite, 'a'=append."
+        },
+        {
+          "id": "w5-wq-e2",
+          "question": "What does `'hello world'.split()` return?",
+          "code": "",
+          "options": ["['hello', 'world']", "('hello', 'world')", "'helloworld'", "['h','e','l','l','o']"],
+          "answer": 0,
+          "explanation": "`split()` splits on whitespace and returns a list of strings.",
+          "certificationTip": "Use `' '.join(...)` to go the opposite way."
+        },
+        {
+          "id": "w5-wq-e3",
+          "question": "What keyword creates an empty placeholder block without raising IndentationError?",
+          "code": "",
+          "options": ["pass", "continue", "None", "skip"],
+          "answer": 0,
+          "explanation": "`pass` does nothing and satisfies Python's indentation syntax.",
+          "certificationTip": "Commonly used inside stub functions or caught ignored exceptions."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w5-wq-m1",
+          "question": "What is printed by:",
+          "code": "try:\n    a = [1, 2]\n    print(a[5])\nexcept IndexError:\n    print('I', end='')\nexcept Exception:\n    print('E', end='')\nfinally:\n    print('F', end='')",
+          "options": ["IF", "IEF", "EF", "F"],
+          "answer": 0,
+          "explanation": "IndexError matches the first `except IndexError:`, skipping `except Exception:`, and then `finally:` always runs -> 'IF'.",
+          "certificationTip": "Only ONE `except` block runs per raised exception."
+        },
+        {
+          "id": "w5-wq-m2",
+          "question": "What does `'a,b,,c'.split(',')` return?",
+          "code": "",
+          "options": [
+            "['a', 'b', '', 'c']",
+            "['a', 'b', 'c']",
+            "['a', 'b', ',,', 'c']",
+            "ValueError"
+          ],
+          "answer": 0,
+          "explanation": "With an explicit delimiter `','`, consecutive commas produce an empty string `''` between them.",
+          "certificationTip": "CSV parsing nuance: explicit delimiter never collapses consecutive separators."
+        },
+        {
+          "id": "w5-wq-m3",
+          "question": "What is `'{0:.1f}%'.format(87.66)`?",
+          "code": "",
+          "options": ["'87.7%'", "'87.6%'", "'88%'", "'87.66%'"],
+          "answer": 0,
+          "explanation": "`.1f` rounds 87.66 to 1 decimal place -> '87.7%'.",
+          "certificationTip": "Format specifiers round rather than truncate."
+        }
+      ],
+      "hard": [
+        {
+          "id": "w5-wq-h1",
+          "question": "What is printed by:",
+          "code": "def f(x):\n    try:\n        return 10 // x\n    except ZeroDivisionError:\n        return -1\n    finally:\n        print('Z', end='')\n\nprint(f(0), f(2))",
+          "options": ["ZZ-1 5", "-1 Z5", "Z-1 Z5", "-1 5"],
+          "answer": 0,
+          "explanation": "WAIT — trace order carefully! Python evaluates ALL arguments to `print(f(0), f(2))` BEFORE printing them! `f(0)` prints `'Z'` (inside finally) and returns `-1`; `f(2)` prints `'Z'` (inside finally) and returns `5`; THEN `print(-1, 5)` prints `-1 5`! Output: `ZZ-1 5`.",
+          "certificationTip": "Function arguments are evaluated left-to-right BEFORE the outer `print()` executes!"
+        },
+        {
+          "id": "w5-wq-h2",
+          "question": "What is printed by:",
+          "code": "d = {'k1': 1, 'k2': 2, 'k3': 3}\nfor k in list(d.keys()):\n    if d[k] % 2 == 1:\n        del d[k]\nprint(d)",
+          "options": [
+            "{'k2': 2}",
+            "RuntimeError: dictionary changed size during iteration",
+            "{'k1': 1, 'k3': 3}",
+            "{}"
+          ],
+          "answer": 0,
+          "explanation": "Wrapping `d.keys()` in `list(...)` snapshots keys into a separate list, safely allowing `del d[k]` without RuntimeError!",
+          "certificationTip": "Deleting directly while iterating `for k in d:` raises `RuntimeError: dictionary changed size during iteration`."
+        },
+        {
+          "id": "w5-wq-h3",
+          "question": "What does `'abcabc'.replace('a', 'x').find('b')` evaluate to?",
+          "code": "",
+          "options": ["1", "0", "4", "-1"],
+          "answer": 0,
+          "explanation": "`'abcabc'.replace('a', 'x')` -> `'xbcxbc'`. `.find('b')` returns the index of the FIRST `'b'`, which is `1`.",
+          "certificationTip": "Method chaining executes left to right."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,605 @@
+{
+  "week": 2,
+  "title": "Basics of Python: Types, Strings, Lists & Control Flow",
+  "summary": "Core data types, string slicing, list mutability & aliasing, control flow, functions, and prime/factor examples.",
+  "examWeight": "High Weight (~15% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Strings vs Lists (Mutability & Aliasing)",
+      "points": [
+        "Strings are IMMUTABLE: s[0] = 'x' raises TypeError. Slicing creates a new string.",
+        "Lists are MUTABLE: l2 = l1 creates an ALIAS (both point to the same list object).",
+        "l2 = l1[:] creates a shallow COPY; mutating l2[0] does not affect l1[0].",
+        "Slice s[i:j] takes indices i, i+1, ..., j-1. Out-of-bounds slices never raise IndexError!"
+      ]
+    },
+    {
+      "heading": "Control Flow & Functions",
+      "points": [
+        "for ... else / while ... else: the else block executes ONLY if the loop completes without hitting break.",
+        "A function without return (or bare return) returns None.",
+        "Passing a list to a function passes a reference: mutating elements inside changes the caller's list, but rebinding the parameter does not."
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w2-c1",
+      "classNumber": 1,
+      "title": "Assignment statement, basic types - int, float, bool",
+      "duration": "23 min",
+      "keyConcepts": ["Names and values", "Dynamic typing", "int/float/bool", "Logical & comparison operators"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w2-c1-e1",
+            "question": "What is the type of the result of (5 == 5) and (3 < 2)?",
+            "code": "",
+            "options": ["bool (False)", "int (0)", "bool (True)", "float (0.0)"],
+            "answer": 0,
+            "explanation": "5 == 5 is True, 3 < 2 is False. True and False evaluates to the boolean value False.",
+            "certificationTip": "Comparison operators always return bool."
+          },
+          {
+            "id": "w2-c1-e2",
+            "question": "In Python, what does the assignment x = x + 1 mean?",
+            "code": "",
+            "options": [
+              "Evaluate x + 1 and rebind the name x to the new value",
+              "A mathematical equation asserting 0 = 1",
+              "Mutate the integer object in memory",
+              "Raise a SyntaxError"
+            ],
+            "answer": 0,
+            "explanation": "Assignment evaluates the RHS expression first, then binds the LHS name to that value.",
+            "certificationTip": "Integers in Python are immutable; x = x + 1 rebinds x."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w2-c1-m1",
+            "question": "What is printed by the following Python snippet?",
+            "code": "a = 5\nb = a\na = 10\nprint(a, b)",
+            "options": ["10 5", "10 10", "5 5", "5 10"],
+            "answer": 0,
+            "explanation": "b = a binds b to 5. Reassigning a = 10 moves the name a to 10 while b still points to 5.",
+            "certificationTip": "Names point to objects; rebinding one name never affects another."
+          },
+          {
+            "id": "w2-c1-m2",
+            "question": "Which operator precedence order is correct in Python (highest to lowest)?",
+            "code": "",
+            "options": [
+              "** , * / // % , + - , == < > , not , and , or",
+              "+ - , * / , ** , and , or , not",
+              "or , and , not , == , + - , *",
+              "* / , + - , ** , not , and , or"
+            ],
+            "answer": 0,
+            "explanation": "Exponentiation ** binds tightest, followed by multiplicative, additive, comparisons, not, and, then or.",
+            "certificationTip": "Watch out for expressions like 2 ** 3 ** 2 which right-associates to 2 ** 9 = 512."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w2-c1-h1",
+            "question": "What is the output of this short-circuit boolean expression?",
+            "code": "x = 0\nprint(x != 0 and (10 // x > 2))",
+            "options": [
+              "False",
+              "ZeroDivisionError",
+              "True",
+              "0"
+            ],
+            "answer": 0,
+            "explanation": "Python evaluates `and` lazily (short-circuit). Since `x != 0` is False, the second operand `(10 // x > 2)` is never evaluated, avoiding ZeroDivisionError.",
+            "certificationTip": "Short-circuit evaluation is heavily used in PDSA boundary checks like `i < len(l) and l[i] == key`."
+          },
+          {
+            "id": "w2-c1-h2",
+            "question": "What does `print(2 ** 3 ** 2, -3 ** 2)` output?",
+            "code": "",
+            "options": ["512 -9", "64 9", "512 9", "64 -9"],
+            "answer": 0,
+            "explanation": "** is right-associative: 2 ** (3 ** 2) = 2 ** 9 = 512. Also ** binds tighter than unary minus: -(3 ** 2) = -9.",
+            "certificationTip": "Unary minus has lower precedence than **!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w2-c2",
+      "classNumber": 2,
+      "title": "Strings",
+      "duration": "21 min",
+      "keyConcepts": ["Indexing & negative indices", "Slicing s[i:j]", "Concatenation", "Immutability"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w2-c2-e1",
+            "question": "For s = 'hello', what is s[1:4]?",
+            "code": "",
+            "options": ["'ell'", "'hell'", "'ello'", "'el'"],
+            "answer": 0,
+            "explanation": "Indices 1, 2, 3 are 'e', 'l', 'l', giving 'ell'. Index 4 is excluded.",
+            "certificationTip": "Slice s[i:j] has length j - i (when 0 <= i <= j <= len(s))."
+          },
+          {
+            "id": "w2-c2-e2",
+            "question": "What happens when you run s = 'python'; s[0] = 'P'?",
+            "code": "",
+            "options": [
+              "TypeError: 'str' object does not support item assignment",
+              "s becomes 'Python'",
+              "s becomes 'Ppython'",
+              "IndexError"
+            ],
+            "answer": 0,
+            "explanation": "Strings in Python are immutable, so individual characters cannot be modified in place.",
+            "certificationTip": "To change a string, construct a new string via slicing: 'P' + s[1:]."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w2-c2-m1",
+            "question": "What is the output of the following slicing expressions?",
+            "code": "s = 'algorithms'\nprint(s[-4:], s[2:100])",
+            "options": ["thms gorithms", "rithms IndexError", "thms Error", "rith gorithms"],
+            "answer": 0,
+            "explanation": "s[-4:] starts 4 characters from the end ('thms'). Out-of-range slice upper bounds like 100 are silently clamped to len(s).",
+            "certificationTip": "Single indexing s[100] raises IndexError, whereas slicing s[2:100] never raises IndexError."
+          },
+          {
+            "id": "w2-c2-m2",
+            "question": "What does `len('a\\nb\\tc')` return?",
+            "code": "",
+            "options": ["5", "7", "6", "3"],
+            "answer": 0,
+            "explanation": "\\n and \\t are single escape characters (newline and tab), so the characters are 'a', '\\n', 'b', '\\t', 'c' — length 5.",
+            "certificationTip": "Escape sequences count as 1 character in len()."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w2-c2-h1",
+            "question": "What is the output of `s = 'abcdefg'; print(s[5:1:-2])`?",
+            "code": "",
+            "options": ["'fd'", "'fdb'", "'ec'", "''"],
+            "answer": 0,
+            "explanation": "Start at index 5 ('f'), step -2 -> index 3 ('d'), next would be 1 which is the stop boundary (excluded). Result: 'fd'.",
+            "certificationTip": "With negative step, start > stop and stop index itself is excluded."
+          },
+          {
+            "id": "w2-c2-h2",
+            "question": "What is printed by this code?",
+            "code": "s = 'hello'\nt = s\ns = s + '!'\nprint(s, t)",
+            "options": ["hello! hello", "hello! hello!", "hello hello", "TypeError"],
+            "answer": 0,
+            "explanation": "Because strings are immutable, s + '!' creates a brand new string and rebinds s, leaving t bound to 'hello'.",
+            "certificationTip": "Contrast this with list `.append()`, which mutates in place!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w2-c3",
+      "classNumber": 3,
+      "title": "Lists",
+      "duration": "25 min",
+      "keyConcepts": ["Mutable sequences", "Nested lists", "Aliasing vs cloning", "List equality == vs is"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w2-c3-e1",
+            "question": "What does `l = [1, 3, 5]; l[1] = 9; print(l)` output?",
+            "code": "",
+            "options": ["[1, 9, 5]", "[9, 3, 5]", "[1, 3, 9]", "TypeError"],
+            "answer": 0,
+            "explanation": "Lists are mutable, so l[1] = 9 updates index 1 in place to 9.",
+            "certificationTip": "Lists allow item assignment; strings and tuples do not."
+          },
+          {
+            "id": "w2-c3-e2",
+            "question": "What is the length of the list `x = [1, [2, 3], 4]`?",
+            "code": "",
+            "options": ["3", "4", "2", "5"],
+            "answer": 0,
+            "explanation": "x has 3 top-level elements: 1, the nested list [2, 3], and 4.",
+            "certificationTip": "Nested lists count as a single element in the outer list."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w2-c3-m1",
+            "question": "What is the output of this classic aliasing example?",
+            "code": "a = [1, 2, 3]\nb = a\nc = a[:]\nb[0] = 99\nc[1] = 88\nprint(a, b, c)",
+            "options": [
+              "[99, 2, 3] [99, 2, 3] [1, 88, 3]",
+              "[1, 2, 3] [99, 2, 3] [1, 88, 3]",
+              "[99, 88, 3] [99, 88, 3] [99, 88, 3]",
+              "[99, 2, 3] [99, 88, 3] [1, 88, 3]"
+            ],
+            "answer": 0,
+            "explanation": "b = a creates an alias to the same list, so b[0] = 99 mutates a as well. c = a[:] creates a fresh copy, so c[1] = 88 only affects c.",
+            "certificationTip": "Aliasing vs copying with [:] is practically guaranteed to appear in the certification exam!"
+          },
+          {
+            "id": "w2-c3-m2",
+            "question": "What does `a = [1, 2]; b = [1, 2]; print(a == b, a is b)` output?",
+            "code": "",
+            "options": ["True False", "True True", "False False", "False True"],
+            "answer": 0,
+            "explanation": "== compares values (both lists contain 1, 2 -> True). `is` compares object identity in memory (two separate list objects -> False).",
+            "certificationTip": "Know == (value equality) vs `is` (same object reference)."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w2-c3-h1",
+            "question": "Watch out for shallow copying nested lists! What is printed?",
+            "code": "a = [[1, 2], [3, 4]]\nb = a[:]\nb[0][0] = 99\nb[1] = [7, 8]\nprint(a)",
+            "options": [
+              "[[99, 2], [3, 4]]",
+              "[[99, 2], [7, 8]]",
+              "[[1, 2], [3, 4]]",
+              "[[1, 2], [7, 8]]"
+            ],
+            "answer": 0,
+            "explanation": "a[:] is a SHALLOW copy: outer list is new, but inner lists [1,2] and [3,4] are shared! b[0][0] = 99 mutates the shared inner list [1,2], while b[1] = [7,8] only rebinds b's slot 1.",
+            "certificationTip": "Deep NPTEL trap: slice copy [:] does NOT copy nested sublists!"
+          },
+          {
+            "id": "w2-c3-h2",
+            "question": "What does `x = [1, 2, 3]; x[1:2] = [10, 20, 30]; print(x)` output?",
+            "code": "",
+            "options": [
+              "[1, 10, 20, 30, 3]",
+              "[1, [10, 20, 30], 3]",
+              "[1, 10, 3]",
+              "ValueError"
+            ],
+            "answer": 0,
+            "explanation": "Slice assignment x[1:2] = [10, 20, 30] replaces the slice [2] with the elements 10, 20, 30 spliced into the list.",
+            "certificationTip": "x[1] = [...] inserts a nested list; x[1:2] = [...] splices elements."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w2-c4",
+      "classNumber": 4,
+      "title": "Control Flow",
+      "duration": "24 min",
+      "keyConcepts": ["Indentation blocks", "if-elif-else", "for & while loops", "range()"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w2-c4-e1",
+            "question": "How many times does the loop body execute in `for i in range(5):`?",
+            "code": "",
+            "options": ["5 times (i = 0, 1, 2, 3, 4)", "4 times (i = 1, 2, 3, 4)", "6 times (i = 0..5)", "5 times (i = 1..5)"],
+            "answer": 0,
+            "explanation": "range(5) generates integers from 0 up to 4 (5 iterations total).",
+            "certificationTip": "Default start of range(n) is 0."
+          },
+          {
+            "id": "w2-c4-e2",
+            "question": "Which keyword skips the remaining statements in the current loop iteration and jumps to the next iteration?",
+            "code": "",
+            "options": ["continue", "break", "pass", "skip"],
+            "answer": 0,
+            "explanation": "continue jumps to the next iteration; break exits the loop entirely; pass does nothing.",
+            "certificationTip": "Know the exact difference between break, continue, and pass."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w2-c4-m1",
+            "question": "What is printed by the following code?",
+            "code": "total = 0\nfor i in range(1, 10, 3):\n    total += i\nprint(total)",
+            "options": ["12", "22", "15", "9"],
+            "answer": 0,
+            "explanation": "range(1, 10, 3) yields 1, 4, 7 (next is 10 which is excluded). Sum = 1 + 4 + 7 = 12.",
+            "certificationTip": "Third argument to range(start, stop, step) is the step size."
+          },
+          {
+            "id": "w2-c4-m2",
+            "question": "What is the output of this `while` loop?",
+            "code": "n = 10\nwhile n > 0:\n    n = n // 2\n    if n == 2:\n        continue\n    print(n, end=' ')",
+            "options": ["5 1 0", "5 2 1 0", "5 1", "10 5 1 0"],
+            "answer": 0,
+            "explanation": "n=10->5 (printed), n=5->2 (continue skips print), n=2->1 (printed), n=1->0 (printed), loop terminates.",
+            "certificationTip": "Trace variable updates before continue checks carefully!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w2-c4-h1",
+            "question": "What is printed by this `for ... else` construct?",
+            "code": "for x in [2, 4, 6]:\n    if x % 2 == 1:\n        print('Odd')\n        break\nelse:\n    print('All even')",
+            "options": ["All even", "Odd", "Nothing is printed", "Odd followed by All even"],
+            "answer": 0,
+            "explanation": "None of 2, 4, 6 is odd, so break is never executed. When a loop finishes naturally without break, the else clause runs.",
+            "certificationTip": "for-else / while-else is a favorite NPTEL Week 2-3 control flow topic."
+          },
+          {
+            "id": "w2-c4-h2",
+            "question": "What happens if you modify a list's contents by iterating with `for x in lst:`?",
+            "code": "lst = [1, 2, 3, 4]\nfor x in lst:\n    if x % 2 == 0:\n        lst.remove(x)\nprint(lst)",
+            "options": ["[1, 3]", "[1, 2, 3, 4]", "[1, 3, 4]", "RuntimeError"],
+            "answer": 0,
+            "explanation": "Trace indices! Index 0: x=1 (keep). Index 1: x=2 -> removed, list becomes [1,3,4]. Index 2 of [1,3,4] is 4! (3 was skipped!) -> 4 removed -> [1,3]. Here it gives [1,3] by luck, though removing adjacent evens like [2,4] would skip 4!",
+            "certificationTip": "Mutating a list while iterating over it shifts indices and can skip elements — always iterate over a copy `lst[:]` or build a new list."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w2-c5",
+      "classNumber": 5,
+      "title": "Functions",
+      "duration": "24 min",
+      "keyConcepts": ["def & return", "Local variables", "Parameter passing", "Mutable vs immutable args"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w2-c5-e1",
+            "question": "What value does a Python function return if execution reaches the end of the function without a return statement?",
+            "code": "",
+            "options": ["None", "0", "False", "Error"],
+            "answer": 0,
+            "explanation": "Functions without an explicit return value implicitly return None.",
+            "certificationTip": "Printing inside a function does NOT return a value."
+          },
+          {
+            "id": "w2-c5-e2",
+            "question": "When `power(2, 5)` is called on `def power(x, n):`, which parameter receives 5?",
+            "code": "",
+            "options": ["n", "x", "Both", "Neither"],
+            "answer": 0,
+            "explanation": "Positional arguments match parameters left to right: x = 2, n = 5.",
+            "certificationTip": "Parameters in def receive copies of object references."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w2-c5-m1",
+            "question": "What is the output of this code?",
+            "code": "def update(x, lst):\n    x = x + 10\n    lst[0] = 99\n\na = 5\nb = [1, 2, 3]\nupdate(a, b)\nprint(a, b)",
+            "options": [
+              "5 [99, 2, 3]",
+              "15 [99, 2, 3]",
+              "5 [1, 2, 3]",
+              "15 [1, 2, 3]"
+            ],
+            "answer": 0,
+            "explanation": "Rebinding x = x + 10 inside update() does not change caller's a (still 5). Mutating lst[0] = 99 modifies the shared list b in place.",
+            "certificationTip": "Rebinding a parameter never affects caller's variable; mutating a mutable parameter does."
+          },
+          {
+            "id": "w2-c5-m2",
+            "question": "What does `print(f(3))` output?",
+            "code": "def f(x):\n    if x > 0:\n        return x * 2\n    x = x + 5\n\nprint(f(-1))",
+            "options": ["None", "4", "8", "-2"],
+            "answer": 0,
+            "explanation": "For x = -1, x > 0 is False, x becomes 4, and the function finishes with no return statement, returning None.",
+            "certificationTip": "Check every branch of a function to ensure it returns what you expect."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w2-c5-h1",
+            "question": "What is printed by the following function call?",
+            "code": "def modify(l):\n    l = l + [4]\n    return l\n\nnums = [1, 2, 3]\nres = modify(nums)\nprint(nums, res)",
+            "options": [
+              "[1, 2, 3] [1, 2, 3, 4]",
+              "[1, 2, 3, 4] [1, 2, 3, 4]",
+              "[1, 2, 3, 4] [1, 2, 3]",
+              "UnboundLocalError"
+            ],
+            "answer": 0,
+            "explanation": "Unlike l.append(4), `l = l + [4]` creates a NEW list and rebinds local parameter `l`! Thus `nums` in the caller stays [1, 2, 3].",
+            "certificationTip": "Critical NPTEL distinction: `l.append(4)` mutates in place; `l = l + [4]` creates a new list and rebinds!"
+          },
+          {
+            "id": "w2-c5-h2",
+            "question": "What happens when running this code?",
+            "code": "x = 10\ndef f():\n    print(x)\n    x = 20\n\nf()",
+            "options": [
+              "UnboundLocalError",
+              "Prints 10",
+              "Prints 20",
+              "Prints None"
+            ],
+            "answer": 0,
+            "explanation": "Because `x = 20` appears inside `f()`, Python treats `x` as a local variable everywhere in `f()`. Printing `x` before assigning it raises UnboundLocalError.",
+            "certificationTip": "Assignment anywhere in a function body makes a name local unless declared `global`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w2-c6",
+      "classNumber": 6,
+      "title": "Examples",
+      "duration": "22 min",
+      "keyConcepts": ["factors(n)", "isprime(n)", "primesupto(n)", "nprimes(n)"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w2-c6-e1",
+            "question": "According to standard mathematical definition used in the course, is 1 a prime number?",
+            "code": "",
+            "options": [
+              "No, because 1 has only one factor (itself), while primes have exactly two distinct factors (1 and n)",
+              "Yes, 1 is the smallest prime",
+              "Yes, because 1 is only divisible by 1",
+              "Only when n == 1"
+            ],
+            "answer": 0,
+            "explanation": "A prime number has factors(n) == [1, n] (exactly 2 factors). Since factors(1) == [1], 1 is not prime.",
+            "certificationTip": "In NPTEL examples, `def isprime(n): return factors(n) == [1, n]` neatly excludes 1."
+          },
+          {
+            "id": "w2-c6-e2",
+            "question": "What does `factors(12)` return in the standard helper `factors(n)`?",
+            "code": "",
+            "options": ["[1, 2, 3, 4, 6, 12]", "[2, 3, 4, 6]", "[1, 2, 3, 6]", "[1, 12]"],
+            "answer": 0,
+            "explanation": "All integers i from 1 to 12 inclusive that divide 12 with remainder 0.",
+            "certificationTip": "Check whether factors includes 1 and n."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w2-c6-m1",
+            "question": "What is the key difference between `primesupto(n)` and `nprimes(n)`?",
+            "code": "",
+            "options": [
+              "primesupto(n) uses a for-loop up to n; nprimes(n) uses a while-loop until len(primelist) == n",
+              "nprimes(n) returns primes <= n",
+              "primesupto(n) returns exactly n primes",
+              "Both return the exact same list for all n"
+            ],
+            "answer": 0,
+            "explanation": "We know in advance how many numbers to check for primesupto(n) (for-loop), whereas we don't know how far to search to collect n primes (while-loop).",
+            "certificationTip": "Choose `for` when iteration count is bounded in advance, `while` when stopping depends on a condition."
+          },
+          {
+            "id": "w2-c6-m2",
+            "question": "What does `nprimes(4)` return?",
+            "code": "",
+            "options": ["[2, 3, 5, 7]", "[1, 2, 3, 5]", "[2, 3]", "[2, 3, 5, 7, 11]"],
+            "answer": 0,
+            "explanation": "The first 4 prime numbers are 2, 3, 5, 7.",
+            "certificationTip": "Remember 2 is the first prime, not 1."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w2-c6-h1",
+            "question": "Suppose we optimize `isprime(n)` by checking divisors only from 2 to int(n**0.5) + 1. What does this function return for n = 2?",
+            "code": "def isprime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True",
+            "options": ["True", "False", "IndexError", "None"],
+            "answer": 0,
+            "explanation": "For n = 2, int(2**0.5) + 1 = 1 + 1 = 2. range(2, 2) is empty, so the loop doesn't run and it returns True.",
+            "certificationTip": "Always test n = 1, 2, 3, 4 on sqrt-based prime checkers."
+          },
+          {
+            "id": "w2-c6-h2",
+            "question": "What does this function return for `mystery(12)`?",
+            "code": "def mystery(n):\n    count = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            count += 1\n    return count == 2",
+            "options": ["False", "True", "6", "2"],
+            "answer": 0,
+            "explanation": "count counts the divisors of n. count == 2 is True iff n is prime. 12 has 6 divisors, so it returns False.",
+            "certificationTip": "Recognize equivalent formulations of primality testing."
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w2-weekend",
+    "title": "Week 2 Weekend Assessment: Types, Aliasing & Control Flow",
+    "timeLimitMinutes": 30,
+    "levels": {
+      "easy": [
+        {
+          "id": "w2-wq-e1",
+          "question": "Which of the following Python types is MUTABLE?",
+          "code": "",
+          "options": ["list", "str", "int", "bool"],
+          "answer": 0,
+          "explanation": "Lists can be modified in place; str, int, and bool are immutable.",
+          "certificationTip": "Mutability determines whether aliasing affects other references."
+        },
+        {
+          "id": "w2-wq-e2",
+          "question": "What is `'nptel'[1:4]`?",
+          "code": "",
+          "options": ["'pte'", "'npt'", "'ptel'", "'te'"],
+          "answer": 0,
+          "explanation": "Indices 1, 2, 3 of 'nptel' are 'p', 't', 'e'.",
+          "certificationTip": "0-based indexing: 0='n', 1='p', 2='t', 3='e', 4='l'."
+        },
+        {
+          "id": "w2-wq-e3",
+          "question": "What does `bool(0)` evaluate to in Python?",
+          "code": "",
+          "options": ["False", "True", "0", "TypeError"],
+          "answer": 0,
+          "explanation": "0, 0.0, '', [], and None are falsy in Python.",
+          "certificationTip": "Any non-empty list/string or non-zero number is truthy."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w2-wq-m1",
+          "question": "What is the output of this code?",
+          "code": "x = [10, 20, 30]\ny = x\nx = [40, 50]\nprint(y)",
+          "options": ["[10, 20, 30]", "[40, 50]", "[40, 20, 30]", "Error"],
+          "answer": 0,
+          "explanation": "x = [40, 50] rebinds x to a brand new list; y still refers to the original list [10, 20, 30].",
+          "certificationTip": "Rebinding `x = ...` breaks aliasing; mutating `x[0] = ...` preserves it."
+        },
+        {
+          "id": "w2-wq-m2",
+          "question": "What does this loop print?",
+          "code": "s = 'python'\nout = ''\nfor ch in s:\n    out = ch + out\nprint(out)",
+          "options": ["nohtyp", "python", "nnnnnn", "p"],
+          "answer": 0,
+          "explanation": "Prepending each character (`ch + out`) reverses the string: 'nohtyp'.",
+          "certificationTip": "Notice `ch + out` vs `out + ch`!"
+        },
+        {
+          "id": "w2-wq-m3",
+          "question": "How many times does `'Hi'` get printed?",
+          "code": "for i in range(3):\n    for j in range(i):\n        print('Hi')",
+          "options": ["3", "6", "9", "2"],
+          "answer": 0,
+          "explanation": "i=0: range(0) -> 0 times. i=1: range(1) -> 1 time. i=2: range(2) -> 2 times. Total = 0 + 1 + 2 = 3.",
+          "certificationTip": "Nested triangular loops have n*(n-1)/2 iterations."
+        }
+      ],
+      "hard": [
+        {
+          "id": "w2-wq-h1",
+          "question": "Trace carefully! What is printed?",
+          "code": "def f(a, b):\n    a.append(b[0])\n    b = b + [9]\n    return b\n\nx = [1, 2]\ny = [3, 4]\nz = f(x, y)\nprint(x, y, z)",
+          "options": [
+            "[1, 2, 3] [3, 4] [3, 4, 9]",
+            "[1, 2, 3] [3, 4, 9] [3, 4, 9]",
+            "[1, 2] [3, 4] [3, 4, 9]",
+            "[1, 2, 3] [3, 4, 9] [3, 4]"
+          ],
+          "answer": 0,
+          "explanation": "a.append(b[0]) mutates x to [1, 2, 3]. b = b + [9] creates a new list and rebinds local b (returned as z), leaving y untouched as [3, 4].",
+          "certificationTip": "Combine both aliasing rules: `.append()` mutates, `+` creates a new list."
+        },
+        {
+          "id": "w2-wq-h2",
+          "question": "What does `mystery('mississippi')` return?",
+          "code": "def mystery(s):\n    res = ''\n    for i in range(len(s)):\n        if s[i] not in res:\n            res = res + s[i]\n    return len(res)",
+          "options": ["4", "11", "5", "3"],
+          "answer": 0,
+          "explanation": "res collects unique characters in order: 'm', 'i', 's', 'p'. Its length is 4.",
+          "certificationTip": "Trace loops by summarizing what invariant `res` maintains."
+        },
+        {
+          "id": "w2-wq-h3",
+          "question": "What is the output of:",
+          "code": "a = [1, [2, 3]]\nb = a[:]\nb[1].append(4)\nb[0] = 9\nprint(a)",
+          "options": [
+            "[1, [2, 3, 4]]",
+            "[9, [2, 3, 4]]",
+            "[1, [2, 3]]",
+            "[9, [2, 3]]"
+          ],
+          "answer": 0,
+          "explanation": "b = a[:] copies the outer list, so b[0] = 9 doesn't change a[0]. However, a[1] and b[1] reference the SAME inner list, so b[1].append(4) mutates a[1]!",
+          "certificationTip": "Shallow copy trap: inner mutable objects remain shared."
+        }
+      ]
+    }
+  }
+}

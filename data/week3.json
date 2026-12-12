@@ -1,0 +1,812 @@
+{
+  "week": 3,
+  "title": "Lists, Binary Search, Efficiency, Elementary Sorting & Recursion",
+  "summary": "Mastering range(), list methods, loop control, binary search, Big-O analysis, selection sort, insertion sort, and recursion.",
+  "examWeight": "Very High Weight (~18% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Searching & Complexity",
+      "points": [
+        "Binary search requires a SORTED sequence and random-access indexing O(1) (arrays/Python lists).",
+        "Binary search takes O(log n) comparisons; linear search takes O(n) comparisons.",
+        "Python list .append(x) is O(1) amortized; .insert(0, x) or .pop(0) is O(n)."
+      ]
+    },
+    {
+      "heading": "Selection Sort vs Insertion Sort",
+      "points": [
+        "Selection sort: finds min in unsorted suffix and swaps into position i. Always O(n^2) even on already-sorted input!",
+        "Insertion sort: inserts element i into sorted prefix. O(n^2) worst case (reverse sorted), O(n) best case (already sorted)!",
+        "Recursive insertion sort can hit Python's recursion limit (~1000) on lists > 1000 elements unless sys.setrecursionlimit() is raised."
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w3-c1",
+      "classNumber": 1,
+      "title": "More about range()",
+      "duration": "16 min",
+      "keyConcepts": ["range(start, stop, step)", "Negative step", "Empty ranges", "Converting range to list"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c1-e1",
+            "question": "What does `list(range(12, 1, -3))` evaluate to?",
+            "code": "",
+            "options": ["[12, 9, 6, 3]", "[12, 9, 6, 3, 0]", "[12, 9, 6]", "[]"],
+            "answer": 0,
+            "explanation": "Starts at 12, steps by -3 while strictly > 1: 12, 9, 6, 3. Next would be 0 which is <= 1.",
+            "certificationTip": "Stop value is never included, even with negative steps."
+          },
+          {
+            "id": "w3-c1-e2",
+            "question": "What does `list(range(5, 2))` return?",
+            "code": "",
+            "options": ["[]", "[5, 4, 3]", "[5, 4, 3, 2]", "ValueError"],
+            "answer": 0,
+            "explanation": "Default step is +1. Since start (5) >= stop (2) with positive step, the range is empty: [].",
+            "certificationTip": "To count down, you MUST pass a negative step like -1."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c1-m1",
+            "question": "Which expression produces `[10, 8, 6, 4, 2]`?",
+            "code": "",
+            "options": [
+              "list(range(10, 0, -2))",
+              "list(range(10, 2, -2))",
+              "list(range(10, -2, -2))",
+              "list(range(2, 10, -2))"
+            ],
+            "answer": 0,
+            "explanation": "range(10, 0, -2) stops before 0, giving 10, 8, 6, 4, 2. range(10, 2, -2) would omit 2.",
+            "certificationTip": "Use stop = last_wanted - 1 for step = -1, or stop = 0 / 1 for step = -2 ending at 2."
+          },
+          {
+            "id": "w3-c1-m2",
+            "question": "In Python 3, what is `type(range(10))` and why doesn't `range(10**9)` run out of memory?",
+            "code": "",
+            "options": [
+              "type is `range`; it generates values lazily on demand in O(1) memory",
+              "type is `list`; Python compresses zeros",
+              "type is `tuple`; stored on disk",
+              "It DOES allocate 10^9 integers immediately"
+            ],
+            "answer": 0,
+            "explanation": "Python 3's range is a lazy sequence object storing only start, stop, and step.",
+            "certificationTip": "Use `list(range(...))` only when you actually need a materialized list."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c1-h1",
+            "question": "What is printed by the following code?",
+            "code": "s = 0\nfor i in range(10, 0, -3):\n    s += i\nprint(s)",
+            "options": ["22", "18", "25", "19"],
+            "answer": 0,
+            "explanation": "range(10, 0, -3) yields 10, 7, 4, 1. Their sum is 10 + 7 + 4 + 1 = 22.",
+            "certificationTip": "List every term of a strided negative range before summing."
+          },
+          {
+            "id": "w3-c1-h2",
+            "question": "What does `len(range(3, 20, 4))` evaluate to?",
+            "code": "",
+            "options": ["5", "4", "6", "17"],
+            "answer": 0,
+            "explanation": "The elements are 3, 7, 11, 15, 19 (next is 23 >= 20), so length is 5.",
+            "certificationTip": "Formula for positive step: max(0, (stop - start + step - 1) // step)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c2",
+      "classNumber": 2,
+      "title": "Manipulating lists",
+      "duration": "22 min",
+      "keyConcepts": ["append vs extend", "insert, remove, pop", "sort() vs sorted()", "reverse() & index()"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c2-e1",
+            "question": "What does `l = [1, 2]; l.append([3, 4]); print(l)` output?",
+            "code": "",
+            "options": ["[1, 2, [3, 4]]", "[1, 2, 3, 4]", "[1, 2, 3]", "TypeError"],
+            "answer": 0,
+            "explanation": "append(x) adds x as a single element at the end. Use extend([3, 4]) to add elements individually.",
+            "certificationTip": "append vs extend is one of the top Python list questions in NPTEL."
+          },
+          {
+            "id": "w3-c2-e2",
+            "question": "What does `l.remove(x)` do when `x` appears multiple times in list `l`?",
+            "code": "",
+            "options": [
+              "Removes only the FIRST occurrence of x",
+              "Removes ALL occurrences of x",
+              "Removes the LAST occurrence of x",
+              "Returns a new list without modifying l"
+            ],
+            "answer": 0,
+            "explanation": "l.remove(x) deletes the first matching element from left to right and raises ValueError if x is not found.",
+            "certificationTip": "If x is not in l, l.remove(x) raises ValueError!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c2-m1",
+            "question": "What is printed by the following code?",
+            "code": "a = [3, 1, 2]\nb = a.sort()\nprint(a, b)",
+            "options": [
+              "[1, 2, 3] None",
+              "[1, 2, 3] [1, 2, 3]",
+              "[3, 1, 2] [1, 2, 3]",
+              "None [1, 2, 3]"
+            ],
+            "answer": 0,
+            "explanation": "list.sort() sorts `a` IN PLACE and returns `None`! Use `sorted(a)` if you want a new sorted list returned.",
+            "certificationTip": "Mutating methods like .sort(), .append(), .reverse(), .extend() return None!"
+          },
+          {
+            "id": "w3-c2-m2",
+            "question": "What does `l = [10, 20, 30, 40]; x = l.pop(1); print(x, l)` output?",
+            "code": "",
+            "options": [
+              "20 [10, 30, 40]",
+              "10 [20, 30, 40]",
+              "40 [10, 20, 30]",
+              "None [10, 30, 40]"
+            ],
+            "answer": 0,
+            "explanation": "l.pop(1) removes and returns the element at index 1 (20), leaving [10, 30, 40].",
+            "certificationTip": "pop() without arguments removes the last element; pop(i) removes index i."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c2-h1",
+            "question": "What is printed by this code combining append, extend, and slice assignment?",
+            "code": "a = [1, 2]\nb = a\na.extend([3, 4])\na = a + [5]\nprint(b)",
+            "options": [
+              "[1, 2, 3, 4]",
+              "[1, 2, 3, 4, 5]",
+              "[1, 2]",
+              "[1, 2, 5]"
+            ],
+            "answer": 0,
+            "explanation": "b aliases a. `a.extend([3, 4])` mutates the shared list to [1, 2, 3, 4]. Then `a = a + [5]` creates a NEW list and rebinds `a` only, so `b` stays [1, 2, 3, 4].",
+            "certificationTip": "Notice the subtle contrast: `a += [5]` calls extend (mutates in place), while `a = a + [5]` creates a new list!"
+          },
+          {
+            "id": "w3-c2-h2",
+            "question": "What is the time complexity of deleting an element from the middle of a Python list of size n using `l.pop(n // 2)`?",
+            "code": "",
+            "options": ["O(n)", "O(1)", "O(log n)", "O(n log n)"],
+            "answer": 0,
+            "explanation": "Python lists are backed by contiguous arrays of object pointers, so deleting at index n//2 requires shifting ~n/2 elements left, taking O(n) time.",
+            "certificationTip": "Only pop() from the end is O(1); pop(0) or pop(k) is O(n)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c3",
+      "classNumber": 3,
+      "title": "Breaking out of a loop",
+      "duration": "15 min",
+      "keyConcepts": ["break statement", "continue vs break", "Loop else clause", "Linear search early exit"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c3-e1",
+            "question": "In nested loops, what does a `break` statement inside the inner loop do?",
+            "code": "",
+            "options": [
+              "Exits only the innermost loop containing the break",
+              "Exits all enclosing loops at once",
+              "Exits the entire function",
+              "Restarts the outer loop"
+            ],
+            "answer": 0,
+            "explanation": "break terminates only the single innermost loop in which it appears.",
+            "certificationTip": "To exit multiple loops, wrap them in a function and use `return`."
+          },
+          {
+            "id": "w3-c3-e2",
+            "question": "In a `for` loop with an `else:` block, when does the `else:` block execute?",
+            "code": "",
+            "options": [
+              "Only when the loop finishes normally without executing `break`",
+              "Only when `break` is executed",
+              "Always after the loop ends",
+              "Only when the iterable is empty"
+            ],
+            "answer": 0,
+            "explanation": "The loop-else clause runs whenever the loop terminates naturally (not via break or return).",
+            "certificationTip": "Think of loop `else:` as `no-break:`."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c3-m1",
+            "question": "What does the following search loop print?",
+            "code": "nums = [4, 7, 9, 12]\nfor x in nums:\n    if x == 9:\n        print('Found')\n        break\nelse:\n    print('Missing')",
+            "options": ["Found", "Missing", "Found\\nMissing", "Nothing"],
+            "answer": 0,
+            "explanation": "When x == 9, it prints 'Found' and executes `break`, which skips the `else` block.",
+            "certificationTip": "For-else eliminates the need for a separate `found = False` flag variable."
+          },
+          {
+            "id": "w3-c3-m2",
+            "question": "What is the output of this code?",
+            "code": "count = 0\nfor i in range(4):\n    for j in range(4):\n        if i == j:\n            break\n        count += 1\nprint(count)",
+            "options": ["6", "12", "16", "4"],
+            "answer": 0,
+            "explanation": "i=0: j=0 breaks immediately (0). i=1: j=0 (+1), j=1 breaks (1). i=2: j=0,1 (+2), j=2 breaks (2). i=3: j=0,1,2 (+3), j=3 breaks (3). Total = 0+1+2+3 = 6.",
+            "certificationTip": "Trace outer i values row by row when inner loop breaks on i == j."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c3-h1",
+            "question": "What is printed by the following while-else loop?",
+            "code": "i = 0\nwhile i < 3:\n    i += 1\n    if i == 2:\n        continue\n    print(i, end='')\nelse:\n    print('Done')",
+            "options": ["13Done", "13", "123Done", "1Done"],
+            "answer": 0,
+            "explanation": "i=1 prints 1; i=2 triggers continue (skips print 2, does NOT trigger break); i=3 prints 3; loop condition 3 < 3 is False -> else runs and prints Done.",
+            "certificationTip": "`continue` does NOT skip the loop's `else` clause — only `break` (or `return`/exception) skips it."
+          },
+          {
+            "id": "w3-c3-h2",
+            "question": "If `nums = []` (empty list), what does `for x in nums: if x == 5: break; else: print('Not found')` do?",
+            "code": "",
+            "options": [
+              "Prints 'Not found'",
+              "Prints nothing",
+              "Raises ValueError",
+              "Loops infinitely"
+            ],
+            "answer": 0,
+            "explanation": "An empty sequence finishes the loop immediately without hitting `break`, so the `else` block executes and prints 'Not found'.",
+            "certificationTip": "Great for search functions: empty list naturally falls into the `else` (not found) case."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c4",
+      "classNumber": 4,
+      "title": "Arrays vs lists, binary search",
+      "duration": "24 min",
+      "keyConcepts": ["Contiguous arrays vs linked lists", "Binary search invariant", "Midpoint calculation", "O(log n) search"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c4-e1",
+            "question": "What precondition MUST hold for Binary Search to work correctly on a sequence?",
+            "code": "",
+            "options": [
+              "The sequence must be sorted",
+              "The sequence must have even length",
+              "All elements must be positive integers",
+              "All elements must be unique"
+            ],
+            "answer": 0,
+            "explanation": "Binary search relies on ordering to discard half the remaining elements at each comparison; elements need not be unique or positive.",
+            "certificationTip": "Unsorted lists require linear search O(n) unless sorted first."
+          },
+          {
+            "id": "w3-c4-e2",
+            "question": "Approximately how many comparisons does Binary Search need in the worst case on a sorted list of 1,024 elements?",
+            "code": "",
+            "options": ["Around 10 to 11 (log2(1024) = 10)", "512", "1024", "100"],
+            "answer": 0,
+            "explanation": "Each comparison halves the search interval: 1024 -> 512 -> ... -> 1 takes ~log2(1024) = 10 steps.",
+            "certificationTip": "Binary search reduces 1,000,000 elements to ~20 comparisons!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c4-m1",
+            "question": "Why can't Binary Search achieve O(log n) time on a singly linked list?",
+            "code": "",
+            "options": [
+              "Finding the middle element takes O(n) traversal because linked lists lack O(1) random indexing",
+              "Linked lists cannot store sorted numbers",
+              "Linked lists cannot be iterated backwards",
+              "Python does not allow recursion on linked lists"
+            ],
+            "answer": 0,
+            "explanation": "Arrays allow l[mid] in O(1) via address arithmetic, whereas a linked list must walk mid pointers taking O(n) time.",
+            "certificationTip": "Arrays excel at random access O(1); linked lists excel at O(1) insertion/deletion given a pointer."
+          },
+          {
+            "id": "w3-c4-m2",
+            "question": "In the NPTEL binary search implementation `bsearch(seq, v, l, r)` searching slice `[l, r)` (r exclusive), what is the correct base case for an empty slice?",
+            "code": "",
+            "options": [
+              "if r - l == 0: return False",
+              "if r - l == 1: return False",
+              "if l == r: return True",
+              "if mid == 0: return False"
+            ],
+            "answer": 0,
+            "explanation": "When using half-open interval [l, r), the slice is empty when r - l == 0 (i.e., l == r). Note r - l == 1 still has 1 element seq[l]!",
+            "certificationTip": "NPTEL's Week 3 Lecture 4 specifically uses half-open `[l, r)` slicing!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c4-h1",
+            "question": "In NPTEL's half-open `[l, r)` binary search, what bug occurs if someone mistakenly writes `bsearch(seq, v, l, mid - 1)` instead of `bsearch(seq, v, l, mid)` when `v < seq[mid]`?",
+            "code": "def bsearch(seq, v, l, r):\n    if r - l == 0:\n        return False\n    mid = (l + r) // 2\n    if v == seq[mid]:\n        return True\n    if v < seq[mid]:\n        return bsearch(seq, v, l, mid - 1)\n    else:\n        return bsearch(seq, v, mid + 1, r)",
+            "options": [
+              "It skips checking `seq[mid - 1]` (or can even pass `r < l` when `mid == l`), returning False for elements actually present",
+              "It enters an infinite loop on all inputs",
+              "It always raises IndexError",
+              "It has no bug and works identically"
+            ],
+            "answer": 0,
+            "explanation": "Since `r` is EXCLUSIVE in `[l, r)`, passing `mid - 1` excludes `seq[mid - 1]`. For example on `seq = [2, 5]`, `v = 2`: `mid = 1`, `v < 5` calls `[0, 0)` -> returns False even though `2` is at index 0!",
+            "certificationTip": "In half-open `[l, r)` intervals: left branch is `[l, mid)` and right branch is `[mid + 1, r)`."
+          },
+          {
+            "id": "w3-c4-h2",
+            "question": "Trace NPTEL's correct recursive binary search on `seq = [2, 5, 8, 12, 16]`, `v = 10`, initial `l = 0, r = 5` (with `mid = (l + r) // 2`). What exact sequence of `mid` indices is checked?",
+            "code": "def bsearch(seq, v, l, r):\n    if r - l == 0:\n        return False\n    mid = (l + r) // 2\n    if v == seq[mid]:\n        return True\n    if v < seq[mid]:\n        return bsearch(seq, v, l, mid)\n    return bsearch(seq, v, mid + 1, r)",
+            "options": [
+              "mid = 2 (val 8), then mid = 4 (val 16), then mid = 3 (val 12), then False",
+              "mid = 2 (val 8), then mid = 3 (val 12), then False",
+              "mid = 3 (val 12), then mid = 1 (val 5), then False",
+              "mid = 2 (val 8), then False"
+            ],
+            "answer": 0,
+            "explanation": "Step 1: l=0, r=5 -> mid=(0+5)//2=2 (8 < 10) -> call [3, 5). Step 2: l=3, r=5 -> mid=(3+5)//2=4 (16 > 10) -> call [3, 4). Step 3: l=3, r=4 -> mid=(3+4)//2=3 (12 > 10) -> call [3, 3) -> False.",
+            "certificationTip": "Notice why computing (l+r)//2 explicitly saves you from off-by-one guesses!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c5",
+      "classNumber": 5,
+      "title": "Efficiency",
+      "duration": "21 min",
+      "keyConcepts": ["Input size n", "Worst-case vs best-case", "Big-O notation", "Orders of growth"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c5-e1",
+            "question": "Which growth rate is the FASTEST (smallest) for very large n?",
+            "code": "",
+            "options": ["O(log n)", "O(n)", "O(n log n)", "O(n^2)"],
+            "answer": 0,
+            "explanation": "Order from fastest to slowest: O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n).",
+            "certificationTip": "Know the standard Big-O hierarchy cold."
+          },
+          {
+            "id": "w3-c5-e2",
+            "question": "What is the Big-O complexity of `3n^2 + 50n + 1000`?",
+            "code": "",
+            "options": ["O(n^2)", "O(n^3)", "O(n)", "O(1000)"],
+            "answer": 0,
+            "explanation": "Big-O drops constant multipliers (3) and lower-order terms (50n + 1000), keeping the dominant term n^2.",
+            "certificationTip": "Always drop constants and lower-order terms in Big-O."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c5-m1",
+            "question": "For `n = 10^4`, an O(n^2) algorithm takes about 10^8 operations (~1-10 sec in Python). What about an O(n log n) algorithm for `n = 10^6`?",
+            "code": "",
+            "options": [
+              "About 2 * 10^7 operations (feasible in seconds)",
+              "About 10^12 operations (takes hours)",
+              "About 10^6 operations",
+              "About 2^20 operations"
+            ],
+            "answer": 0,
+            "explanation": "log2(10^6) ≈ 20, so n log2 n ≈ 20 * 10^6 = 2 * 10^7 operations — totally feasible, whereas n^2 = 10^12 would time out!",
+            "certificationTip": "NPTEL Week 3 emphasizes ~10^7 operations per second as the practical Python budget."
+          },
+          {
+            "id": "w3-c5-m2",
+            "question": "What is the time complexity of this loop?",
+            "code": "i = 1\nwhile i < n:\n    i = i * 2",
+            "options": ["O(log n)", "O(n)", "O(n log n)", "O(1)"],
+            "answer": 0,
+            "explanation": "Doubling `i` at every step reaches n in log2(n) iterations -> O(log n).",
+            "certificationTip": "Multiplying or dividing the loop counter by a constant factor gives O(log n)."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c5-h1",
+            "question": "What is the time complexity of the following nested loop in terms of n?",
+            "code": "for i in range(1, n + 1):\n    j = i\n    while j > 0:\n        j = j // 2",
+            "options": ["O(n log n)", "O(n^2)", "O(n)", "O((log n)^2)"],
+            "answer": 0,
+            "explanation": "The outer loop runs n times. For each i, the inner loop runs O(log i) <= O(log n) times. Sum of log i from 1 to n is Theta(n log n).",
+            "certificationTip": "Sum_{i=1..n} log(i) = log(n!) = Theta(n log n)."
+          },
+          {
+            "id": "w3-c5-h2",
+            "question": "What is the time complexity of this code snippet?",
+            "code": "i = n\ncount = 0\nwhile i > 0:\n    for j in range(i):\n        count += 1\n    i = i // 2",
+            "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"],
+            "answer": 0,
+            "explanation": "Inner loop runs n + n/2 + n/4 + n/8 + ... <= 2n times total! That geometric series sums to O(n), NOT O(n log n).",
+            "certificationTip": "Classic NPTEL trick: n + n/2 + n/4 + ... = 2n = O(n)!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c6",
+      "classNumber": 6,
+      "title": "Selection Sort",
+      "duration": "19 min",
+      "keyConcepts": ["Finding minimum in suffix", "Swap into prefix", "O(n^2) always", "Not stable by default"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c6-e1",
+            "question": "In Selection Sort on a list of n elements, how does the algorithm work at step `start`?",
+            "code": "",
+            "options": [
+              "Finds the minimum element in l[start:] and swaps it with l[start]",
+              "Inserts l[start] into its sorted position in l[:start]",
+              "Splits the list in half and sorts recursively",
+              "Picks a pivot and partitions the list"
+            ],
+            "answer": 0,
+            "explanation": "Selection sort repeatedly selects the smallest remaining element and places it at the front of the unsorted suffix.",
+            "certificationTip": "Selection sort grows the sorted prefix one minimum at a time."
+          },
+          {
+            "id": "w3-c6-e2",
+            "question": "What is the BEST-case time complexity of standard Selection Sort (e.g., on an already sorted list)?",
+            "code": "",
+            "options": ["O(n^2)", "O(n)", "O(n log n)", "O(1)"],
+            "answer": 0,
+            "explanation": "Even when the list is sorted, Selection Sort still scans the entire remaining suffix at each step to verify the minimum, doing n(n-1)/2 comparisons -> O(n^2).",
+            "certificationTip": "Selection sort is O(n^2) in best, average, AND worst cases."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c6-m1",
+            "question": "Given `l = [29, 10, 14, 37, 13]`, what is the state of `l` immediately after 2 outer-loop passes of ascending Selection Sort?",
+            "code": "",
+            "options": [
+              "[10, 13, 14, 37, 29]",
+              "[10, 14, 13, 37, 29]",
+              "[10, 29, 14, 37, 13]",
+              "[10, 13, 29, 37, 14]"
+            ],
+            "answer": 0,
+            "explanation": "Pass 1 (i=0): min is 10 (idx 1), swap with 29 -> [10, 29, 14, 37, 13]. Pass 2 (i=1): min in [29, 14, 37, 13] is 13 (idx 4), swap with 29 -> [10, 13, 14, 37, 29].",
+            "certificationTip": "Always trace swaps explicitly index by index!"
+          },
+          {
+            "id": "w3-c6-m2",
+            "question": "Given `l = [64, 25, 12, 22, 11]`, what is `l` after 2 outer passes of ascending Selection Sort?",
+            "code": "",
+            "options": [
+              "[11, 12, 25, 22, 64]",
+              "[11, 12, 64, 22, 25]",
+              "[11, 22, 12, 25, 64]",
+              "[12, 25, 64, 22, 11]"
+            ],
+            "answer": 0,
+            "explanation": "Start: [64, 25, 12, 22, 11]. Pass 1 (i=0): swap 64 and 11 -> [11, 25, 12, 22, 64]. Pass 2 (i=1): swap 25 and 12 -> [11, 12, 25, 22, 64].",
+            "certificationTip": "Writing each array state cleanly prevents swap mixups."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c6-h1",
+            "question": "Exactly how many SWAPS does standard Selection Sort perform at most on a list of n elements?",
+            "code": "",
+            "options": [
+              "O(n) swaps (at most n - 1 swaps)",
+              "O(n^2) swaps",
+              "O(n log n) swaps",
+              "Exactly n(n-1)/2 swaps"
+            ],
+            "answer": 0,
+            "explanation": "Selection sort does O(n^2) comparisons, but only ONE swap per outer iteration — at most n - 1 swaps total! That makes it useful when writes/swaps are very expensive.",
+            "certificationTip": "Comparisons: O(n^2); Swaps: O(n)!"
+          },
+          {
+            "id": "w3-c6-h2",
+            "question": "Is standard swap-based Selection Sort stable? Consider `[ (2, 'a'), (2, 'b'), (1, 'c') ]` sorted by first element.",
+            "code": "",
+            "options": [
+              "No — swapping (2, 'a') with (1, 'c') moves (2, 'a') AFTER (2, 'b')",
+              "Yes — equal keys never move past each other",
+              "Yes — swaps preserve relative order",
+              "Only when n is even"
+            ],
+            "answer": 0,
+            "explanation": "Pass 1 swaps (2, 'a') at index 0 with (1, 'c') at index 2, producing [(1, 'c'), (2, 'b'), (2, 'a')], reversing the order of the two 2s.",
+            "certificationTip": "Long-distance swaps break stability in Selection Sort and Quicksort."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c7",
+      "classNumber": 7,
+      "title": "Insertion Sort",
+      "duration": "20 min",
+      "keyConcepts": ["Sliding element left into sorted prefix", "O(n) best case", "O(n^2) worst case", "Stable sort"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c7-e1",
+            "question": "What is the BEST-case time complexity of Insertion Sort (when the input list is already sorted)?",
+            "code": "",
+            "options": ["O(n)", "O(n^2)", "O(n log n)", "O(1)"],
+            "answer": 0,
+            "explanation": "Each element is already >= its left predecessor, so the inner while loop exits immediately in O(1) per element -> O(n) total.",
+            "certificationTip": "Insertion sort shines on nearly-sorted or already-sorted data!"
+          },
+          {
+            "id": "w3-c7-e2",
+            "question": "Which input ordering triggers the WORST case O(n^2) for ascending Insertion Sort?",
+            "code": "",
+            "options": [
+              "Strictly reverse-sorted (descending) list",
+              "Already sorted ascending list",
+              "All elements equal",
+              "Sorted except first and last swapped"
+            ],
+            "answer": 0,
+            "explanation": "In a reverse-sorted list, every element l[i] must shift all the way past i elements to index 0, giving 1 + 2 + ... + (n-1) = O(n^2) shifts.",
+            "certificationTip": "Reverse sorted = maximum inversions = worst case for insertion sort."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c7-m1",
+            "question": "Starting with `l = [7, 4, 5, 2, 9]`, what is `l` after inserting the 3rd element (index 2, value 5) in Insertion Sort?",
+            "code": "",
+            "options": [
+              "[4, 5, 7, 2, 9]",
+              "[2, 4, 5, 7, 9]",
+              "[4, 7, 5, 2, 9]",
+              "[5, 4, 7, 2, 9]"
+            ],
+            "answer": 0,
+            "explanation": "Index 1 (4): [4, 7, 5, 2, 9]. Index 2 (5): shifts past 7 -> [4, 5, 7, 2, 9]. Notice prefix [4, 5, 7] is sorted.",
+            "certificationTip": "After processing index k, the prefix l[0:k+1] is sorted among those elements."
+          },
+          {
+            "id": "w3-c7-m2",
+            "question": "Why is standard Insertion Sort (using `while pos > 0 and seq[pos] < seq[pos-1]`) a STABLE sorting algorithm?",
+            "code": "",
+            "options": [
+              "It uses strict `<`, so equal elements never swap past each other",
+              "It sorts from right to left",
+              "It uses a pivot",
+              "It creates a copy of the list"
+            ],
+            "answer": 0,
+            "explanation": "Because adjacent swaps stop whenever `seq[pos] >= seq[pos-1]`, equal keys retain their original relative order.",
+            "certificationTip": "Remember: Insertion Sort and Merge Sort are stable; Selection Sort and Quicksort are not."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c7-h1",
+            "question": "On `[5, 4, 3, 2, 1]`, how many adjacent swaps (inversions) does Insertion Sort perform in total?",
+            "code": "",
+            "options": ["10", "5", "4", "15"],
+            "answer": 0,
+            "explanation": "Number of swaps = number of inversions = n*(n-1)/2 = 5*4/2 = 10 (1 + 2 + 3 + 4 = 10).",
+            "certificationTip": "Insertion sort swaps equals the exact number of inversions in the input!"
+          },
+          {
+            "id": "w3-c7-h2",
+            "question": "If you write Insertion Sort recursively in Python without raising the recursion limit, what happens on a list of 2,000 elements?",
+            "code": "",
+            "options": [
+              "RecursionError: maximum recursion depth exceeded",
+              "It runs in O(n log n)",
+              "Python automatically converts it to an iterative loop",
+              "MemoryError"
+            ],
+            "answer": 0,
+            "explanation": "Python's default recursion limit is ~1000 frames, and Python does NOT perform tail-call optimization, so O(n) recursion depth fails at n=2000.",
+            "certificationTip": "NPTEL Week 3 Lecture 8 specifically highlights Python's ~1000 recursion depth limit on recursive insertion sort!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w3-c8",
+      "classNumber": 8,
+      "title": "Recursion",
+      "duration": "23 min",
+      "keyConcepts": ["Base case & inductive step", "Call stack", "Recursive factorial/length/sum", "sys.setrecursionlimit"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w3-c8-e1",
+            "question": "What happens if a recursive function lacks a reachable base case?",
+            "code": "",
+            "options": [
+              "It recurses until hitting RecursionError",
+              "It returns None after 10 calls",
+              "Python stops it with a SyntaxError",
+              "It returns 0"
+            ],
+            "answer": 0,
+            "explanation": "Without a base case, recursive calls keep pushing stack frames until Python's maximum recursion depth is exceeded.",
+            "certificationTip": "Every recursive function needs a terminating base case and progress toward it."
+          },
+          {
+            "id": "w3-c8-e2",
+            "question": "What does `f(4)` return?",
+            "code": "def f(n):\n    if n <= 1:\n        return 1\n    return n * f(n - 1)",
+            "options": ["24", "12", "10", "120"],
+            "answer": 0,
+            "explanation": "4 * 3 * 2 * 1 = 24 (factorial).",
+            "certificationTip": "Trace recursive calls by expanding down to base case, then multiplying back up."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w3-c8-m1",
+            "question": "What does `mystery([10, 20, 30, 40])` return?",
+            "code": "def mystery(l):\n    if l == []:\n        return 0\n    return 1 + mystery(l[1:])",
+            "options": ["4", "100", "0", "3"],
+            "answer": 0,
+            "explanation": "Each call adds 1 and strips the first element with `l[1:]`, computing the length of the list: 4.",
+            "certificationTip": "Note that `l[1:]` copies the rest of the list in O(n), making this O(n^2) time overall!"
+          },
+          {
+            "id": "w3-c8-m2",
+            "question": "What is printed by `show(3)`?",
+            "code": "def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=' ')",
+            "options": ["1 2 3", "3 2 1", "0 1 2 3", "3 2 1 0"],
+            "answer": 0,
+            "explanation": "print(n) happens AFTER the recursive call returns (post-order), so show(1) prints 1, then show(2) prints 2, then show(3) prints 3.",
+            "certificationTip": "Pay attention to whether print() is BEFORE or AFTER the recursive call!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w3-c8-h1",
+            "question": "What does `f(5)` return?",
+            "code": "def f(n):\n    if n <= 1:\n        return n\n    return f(n - 1) + f(n - 2)",
+            "options": ["5", "8", "3", "13"],
+            "answer": 0,
+            "explanation": "f(0)=0, f(1)=1, f(2)=1, f(3)=2, f(4)=3, f(5)=5 (Fibonacci!).",
+            "certificationTip": "Naive recursive Fibonacci takes O(2^n) exponential time — solved in Week 8 via memoization/DP!"
+          },
+          {
+            "id": "w3-c8-h2",
+            "question": "What does `g([1, 2, 3, 4])` return?",
+            "code": "def g(l):\n    if len(l) <= 1:\n        return l\n    return g(l[1:]) + [l[0]]",
+            "options": [
+              "[4, 3, 2, 1]",
+              "[1, 2, 3, 4]",
+              "[2, 3, 4, 1]",
+              "TypeError"
+            ],
+            "answer": 0,
+            "explanation": "It recursively reverses the tail `l[1:]` and appends `[l[0]]` at the end, reversing the entire list.",
+            "certificationTip": "Inductive list reversal is a classic Week 3 recursion pattern."
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w3-weekend",
+    "title": "Week 3 Weekend Assessment: Binary Search, Complexity & Sorting",
+    "timeLimitMinutes": 35,
+    "levels": {
+      "easy": [
+        {
+          "id": "w3-wq-e1",
+          "question": "What is the worst-case time complexity of Binary Search on a sorted list of n elements?",
+          "code": "",
+          "options": ["O(log n)", "O(n)", "O(n log n)", "O(n^2)"],
+          "answer": 0,
+          "explanation": "Halving the search interval each step yields O(log n) worst-case time.",
+          "certificationTip": "Binary search: O(log n); Linear search: O(n)."
+        },
+        {
+          "id": "w3-wq-e2",
+          "question": "What does `[5, 2, 8].sort()` return as an expression value?",
+          "code": "",
+          "options": ["None", "[2, 5, 8]", "[8, 5, 2]", "True"],
+          "answer": 0,
+          "explanation": "list.sort() sorts in place and returns None.",
+          "certificationTip": "Never write `l = l.sort()` — that sets `l` to `None`!"
+        },
+        {
+          "id": "w3-wq-e3",
+          "question": "Which sorting algorithm always performs O(n^2) comparisons regardless of input order?",
+          "code": "",
+          "options": ["Selection Sort", "Insertion Sort", "Merge Sort", "Timsort"],
+          "answer": 0,
+          "explanation": "Selection sort always scans the unsorted suffix, taking O(n^2) even on sorted input.",
+          "certificationTip": "Insertion sort is O(n) on already-sorted input; Selection sort stays O(n^2)."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w3-wq-m1",
+          "question": "After 3 outer passes of Insertion Sort (processing indices 1, 2, and 3) on `[12, 11, 13, 5, 6]`, what is the list?",
+          "code": "",
+          "options": [
+            "[5, 11, 12, 13, 6]",
+            "[11, 12, 13, 5, 6]",
+            "[5, 6, 11, 12, 13]",
+            "[5, 11, 13, 12, 6]"
+          ],
+          "answer": 0,
+          "explanation": "Pass 1 (11): [11, 12, 13, 5, 6]. Pass 2 (13): [11, 12, 13, 5, 6]. Pass 3 (5): [5, 11, 12, 13, 6].",
+          "certificationTip": "Notice the first 4 elements are sorted among themselves after pass 3."
+        },
+        {
+          "id": "w3-wq-m2",
+          "question": "What does `list(range(20, 5, -4))` return?",
+          "code": "",
+          "options": ["[20, 16, 12, 8]", "[20, 16, 12, 8, 4]", "[20, 16, 12]", "[8, 12, 16, 20]"],
+          "answer": 0,
+          "explanation": "20, 16, 12, 8 (next is 4 which is <= 5, stop).",
+          "certificationTip": "Check the stop condition: strictly > 5 when step is negative."
+        },
+        {
+          "id": "w3-wq-m3",
+          "question": "What is printed by this code?",
+          "code": "def foo(n):\n    if n <= 0:\n        return 0\n    return n + foo(n - 2)\n\nprint(foo(7))",
+          "options": ["16", "12", "28", "15"],
+          "answer": 0,
+          "explanation": "7 + 5 + 3 + 1 + 0 = 16.",
+          "certificationTip": "Check step decrement `n - 2` carefully!"
+        }
+      ],
+      "hard": [
+        {
+          "id": "w3-wq-h1",
+          "question": "If you write recursive Insertion Sort in Python using `seq[0:k]` slicing and `insert` helper on `n` elements in reverse order, what is its time complexity?",
+          "code": "",
+          "options": ["O(n^2)", "O(n log n)", "O(n)", "O(2^n)"],
+          "answer": 0,
+          "explanation": "T(n) = T(n-1) + O(n) solves to O(n^2) (1 + 2 + ... + n).",
+          "certificationTip": "Recursive insertion sort has the same O(n^2) worst-case complexity as iterative insertion sort."
+        },
+        {
+          "id": "w3-wq-h2",
+          "question": "What is the exact output of this code?",
+          "code": "a = [1, 2, 3, 4, 5]\nfor i in range(len(a)):\n    if a[i] % 2 == 0:\n        continue\n    if a[i] == 5:\n        break\n    print(a[i], end='')\nelse:\n    print('E')",
+          "options": ["13", "13E", "135", "135E"],
+          "answer": 0,
+          "explanation": "i=0 (1): prints 1. i=1 (2): continue. i=2 (3): prints 3. i=3 (4): continue. i=4 (5): break! Because break executed, `else` does NOT run. Output: 13.",
+          "certificationTip": "Only reaching the end of the loop naturally triggers `else`."
+        },
+        {
+          "id": "w3-wq-h3",
+          "question": "Which statement about Selection Sort and Insertion Sort is TRUE?",
+          "code": "",
+          "options": [
+            "Insertion sort is adaptive (O(n) on sorted input) and stable; Selection sort is neither adaptive nor stable in its standard swap form",
+            "Selection sort is O(n) on sorted input",
+            "Insertion sort performs fewer swaps than Selection sort on reverse-sorted input",
+            "Both run in O(n log n) average time"
+          ],
+          "answer": 0,
+          "explanation": "Insertion sort adapts to sorted/nearly-sorted lists in O(n) and stays stable; Selection sort does O(n^2) comparisons regardless and swaps non-adjacently.",
+          "certificationTip": "Compare sorting algorithms on 4 axes: best/avg/worst time, space, stability, adaptivity."
+        }
+      ]
+    }
+  }
+}
