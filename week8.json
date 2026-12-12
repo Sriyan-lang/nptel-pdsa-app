@@ -1,0 +1,575 @@
+{
+  "week": 8,
+  "title": "Memoization, Dynamic Programming & Wrap-Up",
+  "summary": "Eliminating overlapping subproblems via Memoization (top-down) and Dynamic Programming (bottom-up): Fibonacci, Grid Paths, LCS, Matrix Chain Multiplication, and Python vs C.",
+  "examWeight": "Very High Weight (~17% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Memoization vs Dynamic Programming",
+      "points": [
+        "Dynamic Programming applies when a problem has (1) Optimal Substructure and (2) Overlapping Subproblems.",
+        "Memoization (top-down): keep recursion, cache results in a table/dict (`memo[args]`).",
+        "Dynamic Programming (bottom-up): fill table iteratively in topological dependency order (avoids recursion overhead & stack limit!)."
+      ]
+    },
+    {
+      "heading": "Classic DP Recurrences in NPTEL Week 8",
+      "points": [
+        "Grid Paths (moving right & up/down): `paths(i, j) = paths(i-1, j) + paths(i, j-1)`, with `paths(hole) = 0`.",
+        "Longest Common Subsequence (LCS) of u[0..m-1], v[0..n-1]: if `u[i] == v[j]`: `1 + LCS(i+1, j+1)`, else `max(LCS(i+1, j), LCS(i, j+1))`. Complexity: O(mn).",
+        "Matrix Chain Multiplication `MMC[i, j]`: `min_{i <= k < j} (MMC[i, k] + MMC[k+1, j] + r_i * c_k * c_j)`. Complexity: O(n^3) time, O(n^2) space!"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w8-c1",
+      "classNumber": 1,
+      "title": "Memoization and dynamic programming",
+      "duration": "23 min",
+      "keyConcepts": ["Overlapping subproblems", "Top-down memoization", "Bottom-up DP table", "O(2^n) -> O(n) for Fibonacci"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w8-c1-e1",
+            "question": "Why is naive recursive `fib(n) = fib(n-1) + fib(n-2)` so slow for `n = 50`?",
+            "code": "",
+            "options": [
+              "It recomputes the same overlapping subproblems (like fib(3), fib(2)) exponentially many times -> O(2^n)",
+              "Python cannot add large integers",
+              "It uses too much disk space",
+              "Because recursion is always O(n^3)"
+            ],
+            "answer": 0,
+            "explanation": "Naive recursion forms a binary call tree of exponential size, repeating identical subcalls millions of times.",
+            "certificationTip": "Memoization reduces Fibonacci from O(2^n) to O(n)!"
+          },
+          {
+            "id": "w8-c1-e2",
+            "question": "What is the key difference between Memoization and bottom-up Dynamic Programming?",
+            "code": "",
+            "options": [
+              "Memoization is top-down recursive caching; Dynamic Programming builds the table iteratively from base cases up",
+              "Memoization solves different problems than DP",
+              "DP is slower than naive recursion",
+              "Memoization never uses a table or dictionary"
+            ],
+            "answer": 0,
+            "explanation": "Both avoid recomputing subproblems by storing results; memoization fills entries lazily top-down via recursion, while DP fills them eagerly bottom-up via loops.",
+            "certificationTip": "Bottom-up DP also avoids Python's ~1000 recursion limit!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w8-c1-m1",
+            "question": "With memoization (`fibtable`), what is the time AND space complexity to compute `fib(n)`?",
+            "code": "",
+            "options": [
+              "O(n) time and O(n) space",
+              "O(2^n) time and O(n) space",
+              "O(n^2) time and O(n) space",
+              "O(log n) time and O(1) space"
+            ],
+            "answer": 0,
+            "explanation": "Each `fib(k)` for `0 <= k <= n` is computed at most once (O(n) time) and stored in `fibtable` (O(n) space).",
+            "certificationTip": "Bottom-up Fibonacci can even reduce space to O(1) by keeping just the last two values!"
+          },
+          {
+            "id": "w8-c1-m2",
+            "question": "Does Memoization help speed up Merge Sort (`mergesort(L, l, r)`)?",
+            "code": "",
+            "options": [
+              "No, because Merge Sort's subproblems (disjoint left and right halves) do NOT overlap",
+              "Yes, it makes Merge Sort O(n)",
+              "Yes, it eliminates the merge step",
+              "Only for odd-length arrays"
+            ],
+            "answer": 0,
+            "explanation": "Divide-and-conquer algorithms like Merge Sort split into disjoint subproblems. DP/memoization only speeds up problems with OVERLAPPING subproblems.",
+            "certificationTip": "Two prerequisites for DP: Optimal Substructure + Overlapping Subproblems."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w8-c1-h1",
+            "question": "If you write `def fib_memo(n, table={}):` in Python, what happens across two separate calls `fib_memo(5)` and `fib_memo(6)`?",
+            "code": "",
+            "options": [
+              "The second call reuses cached entries from `fib_memo(5)` (which actually works as a persistent cache here, though mutable defaults are risky in general)",
+              "Raises TypeError",
+              "Recomputes everything from scratch",
+              "Corrupts `fib(6)` into `fib(5)`"
+            ],
+            "answer": 0,
+            "explanation": "Because `fib(k)` is pure/deterministic, sharing the mutable default dict `table` across calls actually preserves valid cached Fibonacci values (computing only `fib(6)` in O(1)!), though passing `None` or using a module/closure table is cleaner.",
+            "certificationTip": "Great synthesis of Week 4 mutable defaults + Week 8 memoization!"
+          },
+          {
+            "id": "w8-c1-h2",
+            "question": "In bottom-up DP for `fib(n)`, why can iterative DP succeed for `fib(5000)` while top-down memoized recursion raises `RecursionError`?",
+            "code": "",
+            "options": [
+              "Top-down `fib(5000)` recurses down `fib(4999) -> ... -> fib(0)` to depth 5000, exceeding Python's default ~1000 call stack limit",
+              "Dictionaries cannot hold 5000 keys",
+              "5000th Fibonacci overflows Python int",
+              "Bottom-up skips computing intermediate values"
+            ],
+            "answer": 0,
+            "explanation": "Before memoization even populates `fib(0..4999)`, the first downward chain `5000 -> 4999 -> ...` blows the ~1000 stack limit!",
+            "certificationTip": "Iterative bottom-up DP avoids call-stack depth limits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8-c2",
+      "classNumber": 2,
+      "title": "Grid paths",
+      "duration": "20 min",
+      "keyConcepts": ["Counting paths in m x n grid", "Obstacles / holes", "DAG dependency order", "Row-by-row or col-by-col DP"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w8-c2-e1",
+            "question": "On a grid where you start at `(0, 0)` and can only move RIGHT (`+1` in x) or UP (`+1` in y), how many ways can you reach `(i, j)` (assuming no obstacles and `i, j > 0`)?",
+            "code": "",
+            "options": [
+              "paths(i - 1, j) + paths(i, j - 1)",
+              "paths(i - 1, j - 1)",
+              "paths(i + 1, j) + paths(i, j + 1)",
+              "i * j"
+            ],
+            "answer": 0,
+            "explanation": "You can arrive at `(i, j)` either from `(i-1, j)` (moving right) or `(i, j-1)` (moving up), so total paths = sum of both.",
+            "certificationTip": "Base cases on edges: `paths(0, j) = 1` and `paths(i, 0) = 1` (if no holes block the boundary)."
+          },
+          {
+            "id": "w8-c2-e2",
+            "question": "How many paths exist from `(0, 0)` to `(2, 2)` (a 2×2 grid of steps: 2 rights and 2 ups) with NO holes?",
+            "code": "",
+            "options": ["6", "4", "8", "2"],
+            "answer": 0,
+            "explanation": "C(2+2, 2) = C(4, 2) = 6 paths. DP table: row0=[1,1,1], row1=[1,2,3], row2=[1,3,6].",
+            "certificationTip": "With no holes, paths(m, n) = C(m+n, m). With holes, DP is essential!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w8-c2-m1",
+            "question": "If cell `(1, 1)` has a HOLE (obstacle) so no path may pass through it, how many paths exist from `(0, 0)` to `(2, 2)` (moving only right or up)?",
+            "code": "",
+            "options": ["2", "6", "4", "3"],
+            "answer": 0,
+            "explanation": "Set `paths(1, 1) = 0`. Then `paths(2, 1) = paths(1, 1) + paths(2, 0) = 0 + 1 = 1`, `paths(1, 2) = 1 + 0 = 1`, and `paths(2, 2) = 1 + 1 = 2` (only all-right-then-up or all-up-then-right!).",
+            "certificationTip": "Simply set `dp[i][j] = 0` at every hole!"
+          },
+          {
+            "id": "w8-c2-m2",
+            "question": "If cell `(0, 1)` on the bottom/left boundary has a hole, what is `paths(0, 2)` when moving only `+x` or `+y`?",
+            "code": "",
+            "options": ["0", "1", "2", "-1"],
+            "answer": 0,
+            "explanation": "To reach `(0, 2)` without decreasing `x`, you MUST pass through `(0, 1)`. Since `(0, 1)` is blocked (0 paths), `paths(0, 2)` is also 0!",
+            "certificationTip": "Do NOT blindly set the entire boundary row/column to 1 when obstacles exist on the boundary!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w8-c2-h1",
+            "question": "On a grid from `(0, 0)` to `(2, 2)` (moving only `+1` right or `+1` up), suppose BOTH `(1, 0)` and `(0, 1)` have holes. How many valid paths reach `(2, 2)`?",
+            "code": "",
+            "options": ["0", "2", "1", "4"],
+            "answer": 0,
+            "explanation": "From `(0, 0)` the only two possible first moves are `(1, 0)` and `(0, 1)`. Since both are holes, no path can leave `(0, 0)`, so the answer is `0`.",
+            "certificationTip": "Always check if obstacles completely disconnect the start or end!"
+          },
+          {
+            "id": "w8-c2-h2",
+            "question": "On a grid from `(0, 0)` to `(3, 3)` (moving `+1` right or `+1` up) with a single hole at `(1, 2)`, how many valid paths reach `(3, 3)`?",
+            "code": "",
+            "options": ["11", "14", "12", "9"],
+            "answer": 0,
+            "explanation": "Total C(6,3)=20 minus paths through (1,2) = C(3,1)*C(3,2) = 3*3 = 9 -> 20 - 9 = 11. Confirmed by DP table: row 3 is [1, 4, 7, 11].",
+            "certificationTip": "Double-check with both DP grid and C(m+n, m) subtraction!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8-c3",
+      "classNumber": 3,
+      "title": "Longest common subsequence",
+      "duration": "24 min",
+      "keyConcepts": ["Subsequence vs Substring", "LCW vs LCS recurrence", "O(mn) DP table", "Reconstructing the LCS"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w8-c3-e1",
+            "question": "How does a Subsequence differ from a Subword (Substring)?",
+            "code": "",
+            "options": [
+              "A subsequence need not be contiguous (characters can skip gaps while keeping relative order), whereas a substring must be contiguous",
+              "A subsequence must be contiguous; a substring can skip characters",
+              "They are identical",
+              "A subsequence can reorder characters freely"
+            ],
+            "answer": 0,
+            "explanation": "'ace' is a subsequence of 'abcde' (skips b, d, keeps order), but NOT a substring.",
+            "certificationTip": "LCS = Longest Common Subsequence; LCW = Longest Common Subword (substring)."
+          },
+          {
+            "id": "w8-c3-e2",
+            "question": "What is the length of the Longest Common Subsequence (LCS) of `'ABCD'` and `'AEBD'`?",
+            "code": "",
+            "options": ["3 ('ABD')", "2 ('AB')", "4", "1"],
+            "answer": 0,
+            "explanation": "'A', 'B', 'D' appear in that order in both strings, giving length 3.",
+            "certificationTip": "Both `'ABD'` is length 3; `'ACD'` isn't in `'AEBD'`."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w8-c3-m1",
+            "question": "In the DP recurrence for `LCS[i][j]` (for suffixes `u[i:]` and `v[j:]`), when `u[i] != v[j]`, what is `LCS[i][j]`?",
+            "code": "",
+            "options": [
+              "max(LCS[i + 1][j], LCS[i][j + 1])",
+              "0 (reset to zero)",
+              "1 + LCS[i + 1][j + 1]",
+              "min(LCS[i + 1][j], LCS[i][j + 1])"
+            ],
+            "answer": 0,
+            "explanation": "If `u[i] != v[j]`, we drop either `u[i]` or `v[j]` and take the best subsequence from the rest (`max(...)`). (Resetting to 0 is for Longest Common Subword/LCW!)",
+            "certificationTip": "Know both recurrences: LCW resets to 0 on mismatch; LCS takes `max(...)`!"
+          },
+          {
+            "id": "w8-c3-m2",
+            "question": "What is the time and space complexity of computing the DP table for LCS of two strings of lengths `m` and `n`?",
+            "code": "",
+            "options": [
+              "O(m * n) time and O(m * n) space",
+              "O(m + n) time and O(m + n) space",
+              "O(2^(m+n)) time",
+              "O(m * n * log(m))"
+            ],
+            "answer": 0,
+            "explanation": "The `(m+1) × (n+1)` table has `(m+1)(n+1)` cells, each computed in O(1) time -> O(mn).",
+            "certificationTip": "If only the length is needed, space can be optimized to O(min(m, n))."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w8-c3-h1",
+            "question": "What is the length of the LCS of `'secret'` and `'bisect'`?",
+            "code": "",
+            "options": ["4 ('sect')", "3 ('sec')", "5", "2 ('ec')"],
+            "answer": 0,
+            "explanation": "Look at `'secret'` and `'bisect'`: `'s'`, `'e'`, `'c'`, `'t'` all appear in order in both! (`s-e-c-re-t` and `bi-s-e-c-t`). Length = 4!",
+            "certificationTip": "Classic NPTEL lecture example: `'secret'` and `'bisect'` -> LCS `'sect'` (length 4), LCW `'sec'` (length 3)!"
+          },
+          {
+            "id": "w8-c3-h2",
+            "question": "In NPTEL's `'secret'` vs `'bisect'` example, what is the length of the Longest Common SubWORD (contiguous substring, LCW)?",
+            "code": "",
+            "options": ["3 ('sec')", "4 ('sect')", "2 ('ec')", "5"],
+            "answer": 0,
+            "explanation": "Contiguous matching substrings are `'sec'` (length 3), `'e'`, `'t'`. So LCW length is 3 while LCS length is 4.",
+            "certificationTip": "Be ready for `'secret'` vs `'bisect'` asking either LCS (4) or LCW (3)!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8-c4",
+      "classNumber": 4,
+      "title": "Matrix multiplication",
+      "duration": "22 min",
+      "keyConcepts": ["Matrix Chain Multiplication", "Cost r_i * c_k * c_j", "Parenthesization subproblems", "O(n^3) DP"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w8-c4-e1",
+            "question": "How many scalar multiplications are required to multiply a `(p × q)` matrix by a `(q × r)` matrix using standard matrix multiplication?",
+            "code": "",
+            "options": ["p * q * r", "p + q + r", "p * q", "q * r"],
+            "answer": 0,
+            "explanation": "The output matrix has `p * r` entries, each taking a dot product of length `q`, totaling `p * q * r` scalar multiplications.",
+            "certificationTip": "Dimensions must match on inner `q`: `(p×q) * (q×r) -> (p×r)`."
+          },
+          {
+            "id": "w8-c4-e2",
+            "question": "Does parenthesization `(A * B) * C` vs `A * (B * C)` change the FINAL matrix product or only the computation COST?",
+            "code": "",
+            "options": [
+              "Matrix multiplication is associative, so the final product is identical, but the number of scalar operations can differ dramatically",
+              "It changes the final matrix entries",
+              "Parenthesization has no effect on operation count",
+              "Only `(A * B) * C` is valid"
+            ],
+            "answer": 0,
+            "explanation": "Associativity lets us choose any valid parenthesization to minimize scalar multiplications.",
+            "certificationTip": "Choosing optimal parenthesization is the Matrix Chain Multiplication problem."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w8-c4-m1",
+            "question": "Given A (10×30), B (30×5), C (5×60), compare `(A*B)*C` vs `A*(B*C)`. What is the MINIMUM cost?",
+            "code": "",
+            "options": [
+              "4,500 operations using (A*B)*C",
+              "27,000 operations using A*(B*C)",
+              "9,000 operations",
+              "18,000 operations"
+            ],
+            "answer": 0,
+            "explanation": "`(A*B)*C`: 10*30*5 + 10*5*60 = 1500 + 3000 = 4,500. `A*(B*C)`: 30*5*60 + 10*30*60 = 9000 + 18000 = 27,000!",
+            "certificationTip": "Always calculate both parenthesizations explicitly!"
+          },
+          {
+            "id": "w8-c4-m2",
+            "question": "What is the time complexity of the Dynamic Programming algorithm for Matrix Chain Multiplication of `n` matrices?",
+            "code": "",
+            "options": ["O(n^3)", "O(n^2)", "O(2^n)", "O(n log n)"],
+            "answer": 0,
+            "explanation": "There are O(n^2) subproblems `MMC[i][j]`, and each tries O(n) split points `k` from `i` to `j-1`, giving O(n^3) time and O(n^2) space.",
+            "certificationTip": "Fill `MMC[i][j]` in increasing order of chain length `j - i` (diagonally)!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w8-c4-h1",
+            "question": "In `MMC[i][j]` for a chain of matrices `M_0 ... M_{n-1}`, in what order must the DP table cells `(i, j)` be filled?",
+            "code": "",
+            "options": [
+              "Along diagonals of increasing chain length `d = j - i` (from d = 1 up to d = n - 1)",
+              "Row-by-row from i = 0 down to n-1 and j = 0 to n-1",
+              "Only along the main diagonal i == j",
+              "Randomly"
+            ],
+            "answer": 0,
+            "explanation": "`MMC[i][j]` depends on `MMC[i][k]` and `MMC[k+1][j]`, both of which have strictly shorter chain lengths `k-i < j-i` and `j-(k+1) < j-i`. So increasing `j - i` guarantees dependencies are ready!",
+            "certificationTip": "Wait: column-by-column bottom-up (decreasing `i`, increasing `j`) also works, whereas naive top-to-bottom row-major fails because `MMC[k+1][j]` for `k >= i` hasn't been computed yet!"
+          },
+          {
+            "id": "w8-c4-h2",
+            "question": "Find the minimum scalar multiplications for 4 matrices with dimensions: M0(5×4), M1(4×6), M2(6×2), M3(2×7).",
+            "code": "",
+            "options": ["158", "180", "124", "210"],
+            "answer": 0,
+            "explanation": "Len 2: M01=5*4*6=120; M12=4*6*2=48; M23=6*2*7=84. Len 3: M02=min(0+48+5*4*2=88, 120+0+5*6*2=180)=88 (split (M0*(M1*M2))); M13=min(0+84+4*6*7=252, 48+0+4*2*7=104)=104. Len 4 M03: k=0 -> 0+104+5*4*7=244; k=1 -> 120+84+5*6*7=414; k=2 -> 88+0+5*2*7=158! Minimum is 158 via `((M0*(M1*M2))*M3)`.",
+            "certificationTip": "Computing a 4-matrix chain DP table is a classic hard Week 8 certification problem!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8-c5",
+      "classNumber": 5,
+      "title": "Wrap-up, Python vs other languages",
+      "duration": "17 min",
+      "keyConcepts": ["Dynamic vs static typing", "Interpreted vs compiled", "Garbage collection vs manual free", "Functional programming"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w8-c5-e1",
+            "question": "How does typing in Python differ from typing in C/C++/Java?",
+            "code": "",
+            "options": [
+              "Python is dynamically typed (types belong to values at runtime, names have no fixed type); C/Java are statically typed",
+              "Python requires declaring `int x;` before use",
+              "C is dynamically typed",
+              "Python has no data types"
+            ],
+            "answer": 0,
+            "explanation": "In Python, a variable `x` can refer to an `int` and later a `str`, because type tags live on objects rather than variable declarations.",
+            "certificationTip": "Dynamic typing speeds up prototyping; static typing catches type errors at compile time."
+          },
+          {
+            "id": "w8-c5-e2",
+            "question": "How is unused memory reclaimed in Python compared to C?",
+            "code": "",
+            "options": [
+              "Python uses automatic garbage collection; C requires manual `malloc`/`free`",
+              "Python requires manual `free()`",
+              "C has automatic garbage collection built into `stdio.h`",
+              "Neither language frees memory"
+            ],
+            "answer": 0,
+            "explanation": "Python automatically tracks references and garbage-collects unreachable objects.",
+            "certificationTip": "Manual memory bugs (dangling pointers, memory leaks) don't occur in pure Python."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w8-c5-m1",
+            "question": "Why is an equivalent loop typically faster in C than in Python?",
+            "code": "",
+            "options": [
+              "C compiles directly to native machine code with static types, whereas Python interprets bytecode with dynamic type lookups",
+              "Python cannot run loops larger than 1000",
+              "C ignores arithmetic overflow checks only on strings",
+              "Python runs strictly on single-core slow clocks"
+            ],
+            "answer": 0,
+            "explanation": "Compiled machine code avoids interpreter dispatch and dynamic type-checking overhead on every operation.",
+            "certificationTip": "Often quoted rule of thumb: C is ~10-100x faster for raw loops, while Python libraries (NumPy) wrap C underneath."
+          },
+          {
+            "id": "w8-c5-m2",
+            "question": "Which programming paradigm emphasizes pure functions, immutability, and higher-order functions (`map`, `filter`, recursion) rather than mutating state?",
+            "code": "",
+            "options": [
+              "Functional Programming",
+              "Assembly Programming",
+              "Procedural GOTO Programming",
+              "Hardware Description"
+            ],
+            "answer": 0,
+            "explanation": "Functional languages (like Haskell, ML, Lisp) avoid side effects and rely on immutable data, recursion, and higher-order functions.",
+            "certificationTip": "Python supports multi-paradigm style: imperative, OOP, and functional constructs."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w8-c5-h1",
+            "question": "In C, variables represent fixed memory boxes so `b = a; a = 10` leaves `b` unchanged via value copy. Why does `b = a` on Python lists behave differently from `b = a` on C arrays/structs?",
+            "code": "",
+            "options": [
+              "In Python, names are references/labels to heap objects, so `b = a` aliases the same mutable list object rather than copying its contents",
+              "Python copies the entire list on every assignment",
+              "C copies pointers automatically for every int",
+              "Python does not use heap memory"
+            ],
+            "answer": 0,
+            "explanation": "Python's name-to-object reference model explains aliasing cleanly across integers, strings, lists, and custom objects alike.",
+            "certificationTip": "Connecting Week 2's Python memory model with Week 8's language comparison ties the entire course together!"
+          },
+          {
+            "id": "w8-c5-h2",
+            "question": "Which statement best summarizes choosing between Python and C/C++ for an algorithmic problem?",
+            "code": "",
+            "options": [
+              "Use an O(n log n) algorithm in Python over an O(n^2) algorithm in C for large n — asymptotic complexity dominates constant-factor language speed!",
+              "O(n^2) in C always beats O(n log n) in Python for n = 10^6",
+              "Python cannot implement O(n log n) sorting",
+              "Language choice changes Big-O complexity class"
+            ],
+            "answer": 0,
+            "explanation": "For `n = 10^6`, `n^2 = 10^12` operations takes minutes even in C, whereas `n log n ≈ 2*10^7` finishes quickly in Python! Algorithmic complexity always wins at scale.",
+            "certificationTip": "Core takeaway of the entire PDSA course: algorithm design beats micro-optimization!"
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w8-weekend",
+    "title": "Week 8 Weekend Assessment: Memoization, DP & Final Prep",
+    "timeLimitMinutes": 35,
+    "levels": {
+      "easy": [
+        {
+          "id": "w8-wq-e1",
+          "question": "What are the two defining properties of problems solvable by Dynamic Programming?",
+          "code": "",
+          "options": [
+            "Optimal Substructure and Overlapping Subproblems",
+            "Greedy Choice and Random Pivots",
+            "Disjoint Subproblems and Recursion Depth > 1000",
+            "Sorted Input and Binary Indexing"
+          ],
+          "answer": 0,
+          "explanation": "DP combines optimal solutions to overlapping subproblems stored in a table.",
+          "certificationTip": "Disjoint subproblems = Divide & Conquer; Overlapping subproblems = DP."
+        },
+        {
+          "id": "w8-wq-e2",
+          "question": "What is the time complexity of finding the Longest Common Subsequence (LCS) of two strings of lengths `m` and `n` using DP?",
+          "code": "",
+          "options": ["O(m * n)", "O(m + n)", "O(2^n)", "O(n^3)"],
+          "answer": 0,
+          "explanation": "Filling the `(m+1) × (n+1)` DP table takes O(mn) time.",
+          "certificationTip": "Know complexities: Grid Paths O(mn), LCS O(mn), Matrix Chain O(n^3)."
+        },
+        {
+          "id": "w8-wq-e3",
+          "question": "In Python, why does `int` never overflow at 2^31 - 1 like a 32-bit C `int`?",
+          "code": "",
+          "options": [
+            "Python integers have arbitrary precision",
+            "Python uses 16-bit floats instead",
+            "Python caps all ints at 10^9",
+            "Python converts ints to strings on overflow"
+          ],
+          "answer": 0,
+          "explanation": "Python allocates as many words as needed for arbitrarily large integers.",
+          "certificationTip": "Handy when computing big Fibonacci numbers or factorials in Python."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w8-wq-m1",
+          "question": "What is the LCS length of `'STONE'` and `'LONGEST'`?",
+          "code": "",
+          "options": ["3 ('ONE')", "4 ('TONE')", "2 ('ON')", "5"],
+          "answer": 0,
+          "explanation": "Check `'STONE'` vs `'LONGEST'`: `'O'`, `'N'`, `'E'` appear in order in both (`L-O-N-G-E-S-T`). What about `'S'`, `'T'`? In `'LONGEST'`, `'S'` and `'T'` come AFTER `'E'`, so `'ONE'` (length 3) is the longest!",
+          "certificationTip": "Verify character order carefully in both strings!"
+        },
+        {
+          "id": "w8-wq-m2",
+          "question": "On a grid from `(0, 0)` to `(2, 3)` (moving `+1` right or `+1` up) with NO obstacles, how many paths exist?",
+          "code": "",
+          "options": ["10", "6", "12", "8"],
+          "answer": 0,
+          "explanation": "2 rights and 3 ups = C(2+3, 2) = C(5, 2) = 10 paths.",
+          "certificationTip": "With no obstacles, answer is `(m+n)! / (m! n!)`."
+        },
+        {
+          "id": "w8-wq-m3",
+          "question": "What is the minimum cost to multiply `A(5×10)`, `B(10×3)`, `C(3×12)`?",
+          "code": "",
+          "options": ["330 using (A*B)*C", "540 using A*(B*C)", "150", "360"],
+          "answer": 0,
+          "explanation": "`(A*B)*C`: 5*10*3 + 5*3*12 = 150 + 180 = 330. `A*(B*C)`: 10*3*12 + 5*10*12 = 360 + 600 = 960. Min = 330.",
+          "certificationTip": "Check dimensions of the intermediate product matrix carefully!"
+        }
+      ],
+      "hard": [
+        {
+          "id": "w8-wq-h1",
+          "question": "Trace DP Grid Paths from `(0, 0)` to `(3, 2)` with a hole at `(2, 1)` (moving only right `+x` or up `+y`). How many valid paths exist?",
+          "code": "",
+          "options": ["4", "10", "6", "5"],
+          "answer": 0,
+          "explanation": "Without holes: C(5, 2) = 10. Paths through (2, 1): `(0,0)->(2,1)` = C(3,1) = 3; `(2,1)->(3,2)` = C(2,1) = 2 -> 3 * 2 = 6 paths pass through (2,1). Valid paths = 10 - 6 = 4!",
+          "certificationTip": "DP check: x=0:[1,1,1], x=1:[1,2,3], x=2:[1,0,3], x=3:[1,1,4]. Answer: 4!"
+        },
+        {
+          "id": "w8-wq-h2",
+          "question": "Which of the following is NOT true about Memoization vs Bottom-up DP?",
+          "code": "",
+          "options": [
+            "Bottom-up DP always computes strictly fewer subproblems than top-down memoization",
+            "Memoization only evaluates reachable subproblems needed for the target input",
+            "Bottom-up DP avoids Python recursion-depth stack limits",
+            "Both avoid recomputing overlapping subproblems"
+          ],
+          "answer": 0,
+          "explanation": "Actually, memoization only computes subproblems actually reached by the recursion (sometimes fewer than filling an entire DP table), whereas bottom-up fills all cells in order (but avoids recursion overhead/limits).",
+          "certificationTip": "Nuanced NPTEL comparison: memoization computes lazily; DP computes eagerly bottom-up."
+        },
+        {
+          "id": "w8-wq-h3",
+          "question": "Suppose `u` has length 4 and `v` has length 4, and `LCS('abcb', 'bdcab')` is computed. Wait: for `'abcb'` (len 4) and `'bdcab'` (len 5), what is the LCS length?",
+          "code": "",
+          "options": ["3 ('bcb' or 'bab')", "4", "2", "1"],
+          "answer": 0,
+          "explanation": "Check `'abcb'` and `'bdcab'`: `'b'`, `'c'`, `'b'` appears in `'abcb'` (indices 1,2,3) and in `'bdcab'` (indices 0,2,4) -> length 3 (`'bcb'`). No length-4 common subsequence exists since `'abcb'` only has 4 chars and `'a'` in `'bdcab'` comes after `'b','c'`.",
+          "certificationTip": "Notice an LCS need not be unique (`'bcb'` vs `'bab'`? `'bab'` isn't in `'abcb'`, `'bcb'` is!)."
+        }
+      ]
+    }
+  }
+}

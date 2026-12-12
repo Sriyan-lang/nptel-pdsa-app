@@ -1,0 +1,567 @@
+{
+  "week": 6,
+  "title": "Backtracking, Scope, Sets, Stacks, Queues & Heaps",
+  "summary": "N-Queens backtracking, global/nonlocal variable scoping, generating permutations, sets/stacks/queues, and binary heaps.",
+  "examWeight": "High Weight (~15% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Backtracking & Scope",
+      "points": [
+        "Backtracking explores choices row-by-row (e.g. N-Queens) and undoes choices when reaching a dead end.",
+        "N-Queens diagonal checks: same `/` diagonal iff `i + j` is equal; same `\\` diagonal iff `i - j` is equal.",
+        "`global x` allows reassigning an immutable global variable inside a function; mutable globals like lists can be mutated WITHOUT `global`!",
+        "`nonlocal x` binds to the nearest enclosing function scope (nested functions)."
+      ]
+    },
+    {
+      "heading": "Sets, Stacks, Queues & Heaps",
+      "points": [
+        "Sets: unordered unique elements, O(1) membership `x in s`, union `|`, intersection `&`, difference `-`, symmetric diff `^`.",
+        "Stack (LIFO): list `.append(x)` + `.pop()` -> O(1) both ends.",
+        "Queue (FIFO): `collections.deque` `.append()` + `.popleft()` -> O(1); Python list `.pop(0)` is O(n)!",
+        "Binary Heap (Priority Queue): stored in array where parent of `i` is `(i-1)//2`, children of `i` are `2i+1` and `2i+2`. Insert & Delete-Max/Min take O(log n); `heapify` takes O(n)!"
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w6-c1",
+      "classNumber": 1,
+      "title": "Backtracking, N queens",
+      "duration": "26 min",
+      "keyConcepts": ["Backtracking search", "Attack-free check", "Diagonal invariants (i+j, i-j)", "Recording all solutions"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w6-c1-e1",
+            "question": "In the N-Queens problem, why do we place at most ONE queen per row?",
+            "code": "",
+            "options": [
+              "Because two queens in the same row always attack each other horizontally",
+              "Because queens can only move diagonally",
+              "To make the board rectangular",
+              "Because N queens require N^2 rows"
+            ],
+            "answer": 0,
+            "explanation": "Since N queens must sit on an N×N board with no two attacking, every row must contain exactly one queen.",
+            "certificationTip": "Fixing 1 queen per row reduces search from C(N^2, N) to N! or much less with pruning."
+          },
+          {
+            "id": "w6-c1-e2",
+            "question": "How many solutions exist for the N-Queens problem when N = 2 or N = 3?",
+            "code": "",
+            "options": ["0 solutions", "1 solution", "2 solutions", "4 solutions"],
+            "answer": 0,
+            "explanation": "N=1 has 1 solution; N=2 and N=3 have NO solutions (0); N=4 is the smallest N>1 with solutions (2 solutions).",
+            "certificationTip": "Know N=1 (1), N=2 (0), N=3 (0), N=4 (2), N=8 (92)!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w6-c1-m1",
+            "question": "Two queens at `(r1, c1)` and `(r2, c2)` lie on the SAME diagonal if and only if:",
+            "code": "",
+            "options": [
+              "r1 - c1 == r2 - c2 or r1 + c1 == r2 + c2",
+              "r1 * c1 == r2 * c2",
+              "r1 + r2 == c1 + c2",
+              "abs(r1 - c1) == 1"
+            ],
+            "answer": 0,
+            "explanation": "Northwest-to-southeast diagonals have constant `r - c`; northeast-to-southwest diagonals have constant `r + c`.",
+            "certificationTip": "NPTEL stores `board['nwtose'][i - j]` and `board['swtone'][i + j]` for O(1) conflict checking!"
+          },
+          {
+            "id": "w6-c1-m2",
+            "question": "When backtracking in `placequeen(i)` fails to extend a partial solution at row `i`, what MUST the algorithm do before trying the next column `j + 1`?",
+            "code": "",
+            "options": [
+              "Undo/clear the queen placement at `(i, j)` in `queen`, `col`, and both diagonal records",
+              "Restart from row 0",
+              "Delete the entire board dictionary",
+              "Leave `(i, j)` marked as occupied"
+            ],
+            "answer": 0,
+            "explanation": "Backtracking must restore board state (`undoqueen(i, j)`) before trying alternative columns.",
+            "certificationTip": "Forgetting to undo state on backtrack is the #1 bug in backtracking code."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w6-c1-h1",
+            "question": "For N = 4, suppose Queen 0 is placed at `(0, 0)` (top-left corner). Can `(0, 0)` lead to ANY valid 4-Queens solution?",
+            "code": "",
+            "options": [
+              "No — placing a queen at `(0, 0)` fails to complete all 4 rows",
+              "Yes — it produces 1 valid solution",
+              "Yes — it produces 2 valid solutions",
+              "Only if diagonals are ignored"
+            ],
+            "answer": 0,
+            "explanation": "Try row 1: cols 0,1 blocked -> try (1,2) or (1,3). If (1,2): row 2 has NO safe column (0,1,2,3 all blocked!). If (1,3): row 2 only allows (2,1), leaving row 3 with 0 safe columns! So the two 4-Queens solutions start at `(0, 1)` and `(0, 2)`.",
+            "certificationTip": "Tracing 4-Queens manually is great practice for NPTEL certification."
+          },
+          {
+            "id": "w6-c1-h2",
+            "question": "If a mutable `board` dictionary is passed through recursive calls to record ALL solutions into `solutions = []`, why must we append `board['queen'][:]` (a copy) rather than `board['queen']`?",
+            "code": "",
+            "options": [
+              "Because `board['queen']` is mutated during subsequent backtracking, so storing a reference would overwrite saved solutions",
+              "Because lists cannot be appended to lists",
+              "Because `board['queen'][:]` converts the list to a tuple",
+              "To sort the solution"
+            ],
+            "answer": 0,
+            "explanation": "Without copying (`[:]` or `copy.deepcopy`), every entry in `solutions` points to the same mutated list, ending up empty/corrupted!",
+            "certificationTip": "Combines Week 2 aliasing with Week 6 backtracking — classic NPTEL exam synthesis!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w6-c2",
+      "classNumber": 2,
+      "title": "Global scope, nested functions",
+      "duration": "19 min",
+      "keyConcepts": ["LEGB rule", "global keyword", "nonlocal keyword", "Mutating vs rebinding globals"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w6-c2-e1",
+            "question": "If a function ONLY READS a global integer `x` without assigning to `x`, does it need `global x`?",
+            "code": "",
+            "options": [
+              "No, Python automatically looks up `x` in enclosing/global scope when reading",
+              "Yes, reading any global always requires `global x`",
+              "Only if `x` is negative",
+              "It raises NameError"
+            ],
+            "answer": 0,
+            "explanation": "Reading searches Local -> Enclosing -> Global -> Built-in (LEGB). `global x` is only required if the function assigns/rebinds `x`.",
+            "certificationTip": "LEGB = Local, Enclosing, Global, Built-in."
+          },
+          {
+            "id": "w6-c2-e2",
+            "question": "Which keyword lets an inner nested function reassign a variable defined in its immediate outer (non-global) enclosing function?",
+            "code": "",
+            "options": ["nonlocal", "global", "outer", "enclosing"],
+            "answer": 0,
+            "explanation": "`nonlocal` binds to the nearest enclosing function scope; `global` jumps straight to module/global scope.",
+            "certificationTip": "`nonlocal` cannot refer to a module-level global variable!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w6-c2-m1",
+            "question": "What is the output of this code?",
+            "code": "x = 5\ndef f():\n    x = 10\n    print(x, end=' ')\n\nf()\nprint(x)",
+            "options": ["10 5", "10 10", "5 5", "UnboundLocalError"],
+            "answer": 0,
+            "explanation": "Without `global x`, `x = 10` creates a separate local variable inside `f()`, leaving global `x = 5` untouched.",
+            "certificationTip": "Assignment inside a function creates a local variable unless `global` or `nonlocal` is declared."
+          },
+          {
+            "id": "w6-c2-m2",
+            "question": "What happens when running this code?",
+            "code": "nums = [1, 2]\ndef add():\n    nums.append(3)\n\nadd()\nprint(nums)",
+            "options": [
+              "[1, 2, 3]",
+              "UnboundLocalError",
+              "[1, 2]",
+              "NameError"
+            ],
+            "answer": 0,
+            "explanation": "`nums.append(3)` only READS the name `nums` and mutates the list object — it does NOT assign to `nums`, so `global nums` is not needed!",
+            "certificationTip": "Mutating a global list (`nums.append`) works without `global`; rebinding (`nums = []`) requires `global`."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w6-c2-h1",
+            "question": "What is printed by this nested function scope example?",
+            "code": "x = 1\ndef outer():\n    x = 2\n    def inner():\n        nonlocal x\n        x = 3\n    inner()\n    print(x, end=' ')\n\nouter()\nprint(x)",
+            "options": ["3 1", "3 3", "2 1", "2 3"],
+            "answer": 0,
+            "explanation": "`nonlocal x` inside `inner()` modifies `outer()`'s local `x` from 2 to 3, leaving module-level global `x = 1` unchanged -> `3 1`.",
+            "certificationTip": "Trace `nonlocal` vs `global` carefully across 3 scope levels!"
+          },
+          {
+            "id": "w6-c2-h2",
+            "question": "What happens when running:",
+            "code": "count = 0\ndef inc():\n    count += 1\n\ninc()",
+            "options": [
+              "UnboundLocalError: cannot access local variable 'count' where it is not associated with a value",
+              "count becomes 1",
+              "count stays 0",
+              "SyntaxError"
+            ],
+            "answer": 0,
+            "explanation": "`count += 1` is an assignment (`count = count + 1`), making `count` local throughout `inc()`. Reading `count` on the RHS before local assignment raises UnboundLocalError!",
+            "certificationTip": "Classic Python trap: `count += 1` on a global needs `global count`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w6-c3",
+      "classNumber": 3,
+      "title": "Generating permutations",
+      "duration": "18 min",
+      "keyConcepts": ["Lexicographic next permutation", "Pivot scan from right", "Swap & reverse suffix", "n! permutations"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w6-c3-e1",
+            "question": "How many distinct permutations exist for a list of 5 distinct characters?",
+            "code": "",
+            "options": ["120 (5!)", "25 (5^2)", "32 (2^5)", "60"],
+            "answer": 0,
+            "explanation": "There are n! = 5! = 5 × 4 × 3 × 2 × 1 = 120 permutations.",
+            "certificationTip": "Generating all permutations takes Omega(n!) time."
+          },
+          {
+            "id": "w6-c3-e2",
+            "question": "In lexicographic (dictionary) order of strings `'abc'`, `'acb'`, `'bac'`, `'bca'`, `'cab'`, `'cba'`, which is the LAST permutation?",
+            "code": "",
+            "options": ["'cba' (strictly descending)", "'abc'", "'cab'", "'bca'"],
+            "answer": 0,
+            "explanation": "Lexicographic order starts at ascending (`'abc'`) and ends when the entire sequence is descending (`'cba'`).",
+            "certificationTip": "When the whole sequence is descending, there is no next permutation."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w6-c3-m1",
+            "question": "In NPTEL's algorithm to find the NEXT lexicographic permutation of `[2, 4, 3, 1]`, what is the next permutation?",
+            "code": "",
+            "options": [
+              "[3, 1, 2, 4]",
+              "[3, 4, 2, 1]",
+              "[4, 1, 2, 3]",
+              "[2, 4, 1, 3]"
+            ],
+            "answer": 0,
+            "explanation": "1) Find longest descending suffix from right: `[4, 3, 1]`, pivot is `2` (idx 0). 2) Swap `2` with smallest element > 2 in suffix (`3`) -> `[3, 4, 2, 1]`. 3) Reverse suffix `[4, 2, 1]` -> `[3, 1, 2, 4]`!",
+            "certificationTip": "Memorize the 3 steps: (1) find rightmost ascent, (2) swap with next larger in suffix, (3) reverse suffix."
+          },
+          {
+            "id": "w6-c3-m2",
+            "question": "In Step 3 of the next-permutation algorithm, why do we REVERSE the suffix after swapping?",
+            "code": "",
+            "options": [
+              "Because the suffix is already in descending order, so reversing puts it in ascending (smallest) order in O(n) without sorting!",
+              "To make the suffix descending",
+              "To shuffle the suffix randomly",
+              "Because Python cannot sort slices"
+            ],
+            "answer": 0,
+            "explanation": "Swapping the pivot with the smallest suffix element larger than it preserves the descending order of the suffix, so reversing makes it ascending in linear time.",
+            "certificationTip": "Reversing a descending list gives its smallest lexicographic arrangement."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w6-c3-h1",
+            "question": "What is the next lexicographic permutation immediately after `'afedcb'`?",
+            "code": "",
+            "options": ["'bacdef'", "'afebcd'", "'bfedca'", "'abcdef'"],
+            "answer": 0,
+            "explanation": "Descending suffix is `'fedcb'`, pivot is `'a'`. Smallest character > `'a'` in `'fedcb'` is `'b'`. Swap `'a'` and `'b'` -> `'bfedca'`, then reverse `'fedca'` -> `'bacdef'`.",
+            "certificationTip": "Always check that your answer is an exact permutation of the same multiset of characters!"
+          },
+          {
+            "id": "w6-c3-h2",
+            "question": "What is the next lexicographic permutation immediately after `[1, 5, 8, 4, 7, 6, 5, 3, 1]`?",
+            "code": "",
+            "options": [
+              "[1, 5, 8, 5, 1, 3, 4, 6, 7]",
+              "[1, 5, 8, 5, 7, 6, 4, 3, 1]",
+              "[1, 5, 8, 6, 1, 3, 4, 5, 7]",
+              "[1, 5, 8, 4, 7, 6, 5, 1, 3]"
+            ],
+            "answer": 0,
+            "explanation": "Descending suffix from right: `[7, 6, 5, 3, 1]`. Pivot = `4`. Rightmost element > 4 in suffix is `5`. Swap 4 & 5 -> suffix `[7, 6, 4, 3, 1]`. Reverse suffix -> `[1, 3, 4, 6, 7]`. Result: `[1, 5, 8, 5, 1, 3, 4, 6, 7]`.",
+            "certificationTip": "When duplicates exist, pick the RIGHTMOST element strictly greater than pivot so reversing stays sorted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w6-c4",
+      "classNumber": 4,
+      "title": "Sets, stacks, queues",
+      "duration": "21 min",
+      "keyConcepts": ["Python set operations", "Empty set() vs {}", "Stack LIFO", "Queue FIFO & deque"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w6-c4-e1",
+            "question": "How do you create an EMPTY set in Python?",
+            "code": "",
+            "options": ["set()", "{}", "[]", "set[]"],
+            "answer": 0,
+            "explanation": "`{}` creates an empty DICTIONARY, not a set! Always use `set()` for an empty set.",
+            "certificationTip": "`type({})` is `dict`; `type(set())` is `set`."
+          },
+          {
+            "id": "w6-c4-e2",
+            "question": "Which ordering discipline do a Stack and a Queue follow, respectively?",
+            "code": "",
+            "options": [
+              "Stack = LIFO (Last-In First-Out), Queue = FIFO (First-In First-Out)",
+              "Stack = FIFO, Queue = LIFO",
+              "Both are LIFO",
+              "Both are sorted by value"
+            ],
+            "answer": 0,
+            "explanation": "Stack pops the most recently pushed item (LIFO); Queue dequeues the earliest enqueued item (FIFO).",
+            "certificationTip": "Recursion call stack is LIFO; BFS uses a FIFO queue."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w6-c4-m1",
+            "question": "Given `A = {1, 2, 3, 4}` and `B = {3, 4, 5}`, what are `A & B`, `A - B`, and `A ^ B`?",
+            "code": "",
+            "options": [
+              "{3, 4}, {1, 2}, {1, 2, 5}",
+              "{1, 2, 3, 4, 5}, {5}, {3, 4}",
+              "{3, 4}, {5}, {1, 2}",
+              "{1, 2}, {3, 4}, {5}"
+            ],
+            "answer": 0,
+            "explanation": "`&` is intersection `{3, 4}`, `-` is difference `{1, 2}`, and `^` is symmetric difference (elements in exactly one set) `{1, 2, 5}`.",
+            "certificationTip": "Know all four set operators: `|` (union), `&` (intersection), `-` (difference), `^` (symmetric difference)."
+          },
+          {
+            "id": "w6-c4-m2",
+            "question": "Why is implementing a Queue using a standard Python list with `q.append(x)` and `q.pop(0)` inefficient for large queues?",
+            "code": "",
+            "options": [
+              "`q.pop(0)` takes O(n) time because every remaining element shifts left by 1",
+              "`q.append(x)` takes O(n) time",
+              "Lists cannot store more than 100 elements",
+              "`q.pop(0)` deletes from the right end"
+            ],
+            "answer": 0,
+            "explanation": "Removing index 0 shifts all n-1 items, making n dequeues cost O(n^2)! Using `collections.deque` gives O(1) `append()` and `popleft()`.",
+            "certificationTip": "Stacks work fast in O(1) on Python lists (`append`/`pop`), queues need `deque` for O(1)."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w6-c4-h1",
+            "question": "Start with an empty stack `S` and empty queue `Q`. Execute: `S.push(1); S.push(2); Q.enqueue(S.pop()); S.push(3); Q.enqueue(4); print(Q.dequeue(), S.pop())`. What is printed?",
+            "code": "",
+            "options": ["2 3", "1 3", "4 2", "2 1"],
+            "answer": 0,
+            "explanation": "S=[1,2] -> S.pop()=2 -> Q=[2], S=[1]. S.push(3) -> S=[1,3]. Q.enqueue(4) -> Q=[2,4]. Q.dequeue()=2, S.pop()=3 -> `2 3`.",
+            "certificationTip": "Maintain separate diagrams for S (top at right) and Q (front at left)."
+          },
+          {
+            "id": "w6-c4-h2",
+            "question": "Which sequence CANNOT be obtained as the output of popping from a stack if numbers `1, 2, 3, 4` are pushed onto the stack in that order (interleaved with pops)?",
+            "code": "",
+            "options": [
+              "4, 1, 2, 3",
+              "2, 4, 3, 1",
+              "3, 2, 1, 4",
+              "1, 2, 3, 4"
+            ],
+            "answer": 0,
+            "explanation": "To output `4` first, 1, 2, 3, 4 must all be pushed onto the stack (with 3 on top, then 2, then 1 at bottom). Thus `1` CANNOT be popped before `3` and `2`!",
+            "certificationTip": "Classic stack-permutation rule: you can never have `... x ... y ... z` where x > z > y (a 312 pattern)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w6-c5",
+      "classNumber": 5,
+      "title": "Priority queues and heaps",
+      "duration": "24 min",
+      "keyConcepts": ["Max-heap / Min-heap property", "Array representation 2i+1, 2i+2", "insert & delete_max O(log n)", "O(n) heapify & O(n log n) heapsort"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w6-c5-e1",
+            "question": "In a binary MAX-heap stored in a 0-indexed Python list `H`, where is the largest element always located?",
+            "code": "",
+            "options": ["H[0] (the root)", "H[-1] (the last leaf)", "H[len(H)//2]", "Anywhere in the bottom level"],
+            "answer": 0,
+            "explanation": "Every node in a max-heap is >= its children, so the global maximum is always at the root `H[0]`.",
+            "certificationTip": "Max-heap gives O(1) peek-max and O(log n) insert/delete-max."
+          },
+          {
+            "id": "w6-c5-e2",
+            "question": "In a 0-indexed array representation of a binary heap, what are the indices of the left and right children of node at index `i`?",
+            "code": "",
+            "options": ["2*i + 1 and 2*i + 2", "2*i and 2*i + 1", "i + 1 and i + 2", "i // 2 and i // 2 + 1"],
+            "answer": 0,
+            "explanation": "For 0-based indexing: left child = `2*i + 1`, right child = `2*i + 2`, parent = `(i - 1) // 2`.",
+            "certificationTip": "Be careful: 1-indexed pseudocode uses `2i, 2i+1`; 0-indexed Python uses `2i+1, 2i+2`."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w6-c5-m1",
+            "question": "Insert `50` into the 0-indexed max-heap `H = [40, 30, 25, 10, 15]`. After bubbling up (heapify-up), what is `H`?",
+            "code": "",
+            "options": [
+              "[50, 30, 40, 10, 15, 25]",
+              "[50, 40, 25, 10, 15, 30]",
+              "[40, 30, 50, 10, 15, 25]",
+              "[50, 30, 25, 10, 15, 40]"
+            ],
+            "answer": 0,
+            "explanation": "Append 50 at idx 5 -> parent idx (5-1)//2 = 2 (val 25). Swap 50 & 25 -> [40, 30, 50, 10, 15, 25]. Parent of idx 2 is idx 0 (val 40). Swap 50 & 40 -> [50, 30, 40, 10, 15, 25].",
+            "certificationTip": "Append at end, then bubble UP comparing with `(i - 1) // 2`."
+          },
+          {
+            "id": "w6-c5-m2",
+            "question": "What is the time complexity of building a valid heap from an arbitrary unsorted list of `n` elements using bottom-up `heapify` (starting from `n//2 - 1` down to `0`)?",
+            "code": "",
+            "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"],
+            "answer": 0,
+            "explanation": "Half the nodes are leaves (0 work), a quarter sift down at most 1 level, etc. Sum is <= 2n = O(n)!",
+            "certificationTip": "Bottom-up `heapify` is O(n), faster than n repeated inserts which take O(n log n)."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w6-c5-h1",
+            "question": "Perform `delete_max()` on the max-heap `H = [50, 30, 40, 10, 15, 25]`. After moving the last element to the root and sifting down, what is `H`?",
+            "code": "",
+            "options": [
+              "[40, 30, 25, 10, 15]",
+              "[30, 25, 40, 10, 15]",
+              "[40, 25, 30, 10, 15]",
+              "[30, 15, 40, 10, 25]"
+            ],
+            "answer": 0,
+            "explanation": "Remove 50, move last element 25 to root: [25, 30, 40, 10, 15]. Children of 25 (idx 0) are 30 (idx 1) and 40 (idx 2). Larger child is 40 -> swap 25 & 40 -> [40, 30, 25, 10, 15]. Now 25 is at idx 2 (no children: 2*2+1=5 >= len=5). Done!",
+            "certificationTip": "When sifting down in a max-heap, always swap with the LARGER of the two children."
+          },
+          {
+            "id": "w6-c5-h2",
+            "question": "Which array is a VALID 0-indexed MIN-heap?",
+            "code": "",
+            "options": [
+              "[5, 12, 8, 20, 15, 10]",
+              "[5, 12, 8, 10, 15, 20]",
+              "[5, 15, 8, 10, 20, 12]",
+              "[10, 5, 15, 20, 25, 30]"
+            ],
+            "answer": 0,
+            "explanation": "In [5, 12, 8, 20, 15, 10]: idx 0 (5) <= 12, 8; idx 1 (12) <= 20, 15; idx 2 (8) <= 10. All other arrays violate parent <= child (`[5,12,8,10,...]` has 12 > 10; `[5,15,8,10,...]` has 15 > 10; `[10,5,...]` has 10 > 5).",
+            "certificationTip": "Verify EVERY parent `H[i] <= H[2i+1]` and `H[i] <= H[2i+2]`."
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w6-weekend",
+    "title": "Week 6 Weekend Assessment: Backtracking, Scope & Heaps",
+    "timeLimitMinutes": 35,
+    "levels": {
+      "easy": [
+        {
+          "id": "w6-wq-e1",
+          "question": "What does `len({1, 2, 2, 3, 3, 3})` return?",
+          "code": "",
+          "options": ["3", "6", "1", "TypeError"],
+          "answer": 0,
+          "explanation": "Sets automatically deduplicate elements, keeping `{1, 2, 3}` of length 3.",
+          "certificationTip": "Sets do not preserve insertion order or duplicates."
+        },
+        {
+          "id": "w6-wq-e2",
+          "question": "What is the time complexity of `insert(x)` into a binary heap of `n` elements?",
+          "code": "",
+          "options": ["O(log n)", "O(1)", "O(n)", "O(n log n)"],
+          "answer": 0,
+          "explanation": "Appending at the end and bubbling up traverses at most the height of the complete binary tree: O(log n).",
+          "certificationTip": "Both insert and delete_max are O(log n)."
+        },
+        {
+          "id": "w6-wq-e3",
+          "question": "In N-Queens, what happens when a column/diagonal is blocked for all columns in the current row?",
+          "code": "",
+          "options": [
+            "The algorithm backtracks to the previous row and tries the next valid column",
+            "It skips the row without placing a queen",
+            "It places two queens in the previous row",
+            "It terminates immediately with error"
+          ],
+          "answer": 0,
+          "explanation": "Dead ends trigger backtracking to undo the previous choice and try another branch.",
+          "certificationTip": "Every row 0..N-1 must get a queen."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w6-wq-m1",
+          "question": "What is printed by:",
+          "code": "x = 100\ndef f():\n    global x\n    x = 50\n\nf()\nprint(x)",
+          "options": ["50", "100", "UnboundLocalError", "None"],
+          "answer": 0,
+          "explanation": "`global x` tells `f()` to rebind the module-level `x`, changing it from 100 to 50.",
+          "certificationTip": "Without `global x`, `print(x)` would output 100."
+        },
+        {
+          "id": "w6-wq-m2",
+          "question": "What is the next lexicographic permutation after `[1, 3, 4, 2]`?",
+          "code": "",
+          "options": [
+            "[1, 4, 2, 3]",
+            "[1, 4, 3, 2]",
+            "[2, 1, 3, 4]",
+            "[1, 3, 2, 4]"
+          ],
+          "answer": 0,
+          "explanation": "Suffix descending: `[4, 2]`. Pivot = `3`. Swap `3` with `4` -> `[1, 4, 3, 2]`. Reverse suffix `[3, 2]` -> `[1, 4, 2, 3]`.",
+          "certificationTip": "Always reverse the suffix after swapping!"
+        },
+        {
+          "id": "w6-wq-m3",
+          "question": "In a 0-indexed heap `H` of size 10, what is the parent index of node at index `7`?",
+          "code": "",
+          "options": ["3", "4", "2", "14"],
+          "answer": 0,
+          "explanation": "`parent(7) = (7 - 1) // 2 = 6 // 2 = 3`. Check: children of 3 are 2*3+1=7 and 2*3+2=8.",
+          "certificationTip": "Verify your parent formula by plugging back into `2i+1` or `2i+2`!"
+        }
+      ],
+      "hard": [
+        {
+          "id": "w6-wq-h1",
+          "question": "What is the output of this Python scope puzzle?",
+          "code": "a = 10\ndef f():\n    a = 20\n    def g():\n        global a\n        a = 30\n    g()\n    print(a, end=' ')\n\nf()\nprint(a)",
+          "options": ["20 30", "30 30", "20 10", "30 10"],
+          "answer": 0,
+          "explanation": "`global a` inside `g()` jumps directly over `f()` to the module-level `a` (changing it from 10 to 30)! `f()`'s local `a` stays 20! Output: `20 30`.",
+          "certificationTip": "`global` skips enclosing functions; `nonlocal` modifies the enclosing function's variable."
+        },
+        {
+          "id": "w6-wq-h2",
+          "question": "How many elements are in the set `{x % 5 for x in range(1, 12)} & {x for x in range(10) if x % 2 == 0}`?",
+          "code": "",
+          "options": ["3", "5", "2", "4"],
+          "answer": 0,
+          "explanation": "First set: `{1, 2, 3, 4, 0}`. Second set: `{0, 2, 4, 6, 8}`. Intersection: `{0, 2, 4}`, length = 3.",
+          "certificationTip": "Set comprehensions `{expr for x in ...}` work just like list comprehensions."
+        },
+        {
+          "id": "w6-wq-h3",
+          "question": "If you sort `n` elements using Heapsort (build heap with O(n) `heapify`, then call `delete_max()` `n` times), what is the WORST-case time complexity?",
+          "code": "",
+          "options": ["O(n log n)", "O(n^2)", "O(n)", "O(log n)"],
+          "answer": 0,
+          "explanation": "Building the heap is O(n) and extracting max `n` times takes `n * O(log n) = O(n log n)` even in the worst case!",
+          "certificationTip": "Heapsort guarantees O(n log n) worst-case time in O(1) extra space, though it is not stable."
+        }
+      ]
+    }
+  }
+}

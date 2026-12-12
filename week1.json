@@ -1,0 +1,486 @@
+{
+  "week": 1,
+  "title": "Introduction & Euclid's GCD",
+  "summary": "From informal algorithms to computing the Greatest Common Divisor (GCD) efficiently, and setting up Python.",
+  "examWeight": "Foundations (~8% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "GCD Algorithms Compared",
+      "points": [
+        "Naive list-of-factors approach checks all integers from 1 to min(m, n): O(min(m, n)) steps and O(min(m, n)) space if storing lists.",
+        "Backward scan from min(m, n) down to 1 returns immediately on first common divisor — still O(min(m, n)) worst-case (e.g., coprime numbers).",
+        "Euclid's subtraction method: gcd(m, n) = gcd(n, m - n) can take O(max(m, n)) steps when one number is 1 and the other is huge.",
+        "Euclid's remainder method: gcd(m, n) = gcd(n, m % n) runs in O(log(min(m, n))) steps — proportional to number of digits!"
+      ]
+    },
+    {
+      "heading": "Python Environment & Execution",
+      "points": [
+        "Python 3 uses integer division // and true division / (which always returns float).",
+        "IDLE / interactive interpreter evaluates expressions immediately; scripts run top-to-bottom."
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w1-c1",
+      "classNumber": 1,
+      "title": "Algorithms and programming: simple gcd",
+      "duration": "24 min",
+      "keyConcepts": ["Algorithm definition", "Common factors", "Naive gcd(m, n)", "Loop from 1 to min(m, n)"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w1-c1-e1",
+            "question": "In the naive algorithm for gcd(m, n) where m and n are positive integers, what is the upper bound for checking possible common factors?",
+            "code": "",
+            "options": ["min(m, n)", "max(m, n)", "m + n", "m * n"],
+            "answer": 0,
+            "explanation": "A factor of both m and n cannot exceed either m or n, so checking up to min(m, n) is sufficient.",
+            "certificationTip": "NPTEL often tests boundary limits like min(m, n) vs min(m, n) + 1 in range()."
+          },
+          {
+            "id": "w1-c1-e2",
+            "question": "What does the following simple gcd function return for gcd(14, 63)?",
+            "code": "def gcd(m, n):\n    cf = []\n    for i in range(1, min(m, n) + 1):\n        if m % i == 0 and n % i == 0:\n            cf.append(i)\n    return cf[-1]",
+            "options": ["7", "14", "1", "63"],
+            "answer": 0,
+            "explanation": "Common factors of 14 and 63 are 1 and 7. cf[-1] returns the last (largest) element, 7.",
+            "certificationTip": "Remember that cf[-1] accesses the last element of a Python list."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w1-c1-m1",
+            "question": "Why is range(1, min(m, n) + 1) used instead of range(1, min(m, n)) in the naive gcd algorithm?",
+            "code": "",
+            "options": [
+              "Because range(a, b) excludes b, and min(m, n) itself can be the gcd",
+              "Because Python lists are 1-indexed",
+              "Because range(1, min(m, n)) causes a ZeroDivisionError",
+              "Because % cannot divide a number by itself"
+            ],
+            "answer": 0,
+            "explanation": "If m divides n (for instance gcd(7, 21) = 7), min(m, n) is 7. Since range(1, 7) stops at 6, adding + 1 ensures min(m, n) is checked.",
+            "certificationTip": "Off-by-one errors with range() are a recurring NPTEL MCQ trap."
+          },
+          {
+            "id": "w1-c1-m2",
+            "question": "Suppose we store fm (factors of m) and fn (factors of n) separately, then build cf. If m = 12 and n = 18, how many elements are in cf?",
+            "code": "",
+            "options": ["4", "3", "6", "2"],
+            "answer": 0,
+            "explanation": "Factors of 12: [1, 2, 3, 4, 6, 12]. Factors of 18: [1, 2, 3, 6, 9, 18]. Common factors: [1, 2, 3, 6], which has 4 elements.",
+            "certificationTip": "Trace small concrete examples carefully during exams."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w1-c1-h1",
+            "question": "What happens if we call the list-based naive gcd(m, n) below with m = 0, n = 5?",
+            "code": "def gcd(m, n):\n    cf = []\n    for i in range(1, min(m, n) + 1):\n        if m % i == 0 and n % i == 0:\n            cf.append(i)\n    return cf[-1]",
+            "options": [
+              "IndexError: list index out of range",
+              "Returns 5",
+              "Returns 0",
+              "ZeroDivisionError"
+            ],
+            "answer": 0,
+            "explanation": "min(0, 5) is 0, so range(1, 1) is empty. cf remains [], and cf[-1] raises IndexError.",
+            "certificationTip": "Always check base/edge inputs like 0 or empty lists when tracing Python code."
+          },
+          {
+            "id": "w1-c1-h2",
+            "question": "In the naive approach that first computes fm (up to m), fn (up to n), and then intersects them, approximately how many divisibility checks are performed?",
+            "code": "",
+            "options": [
+              "m + n divisibility checks",
+              "m * n divisibility checks",
+              "log(m) + log(n) divisibility checks",
+              "min(m, n) divisibility checks"
+            ],
+            "answer": 0,
+            "explanation": "Finding fm checks 1..m (m checks) and finding fn checks 1..n (n checks), totaling m + n divisibility checks before intersecting.",
+            "certificationTip": "Distinguish between checking 1..m and 1..n separately vs checking 1..min(m, n) together."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w1-c2",
+      "classNumber": 2,
+      "title": "Improving naive gcd",
+      "duration": "19 min",
+      "keyConcepts": ["Single loop without lists", "mrcf variable", "Scanning backwards", "Worst-case efficiency"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w1-c2-e1",
+            "question": "When scanning backwards from min(m, n) down to 1 to find gcd(m, n), when can the algorithm stop?",
+            "code": "",
+            "options": [
+              "As soon as it finds the very first common factor",
+              "Only after checking every number down to 1",
+              "When i equals max(m, n) // 2",
+              "After finding two common factors"
+            ],
+            "answer": 0,
+            "explanation": "Scanning from largest to smallest means the first common factor encountered is guaranteed to be the greatest common divisor.",
+            "certificationTip": "Early return improves average/best cases, not necessarily worst-case asymptotic complexity."
+          },
+          {
+            "id": "w1-c2-e2",
+            "question": "If we replace the list cf with a single variable mrcf (most recent common factor), what advantage do we get?",
+            "code": "",
+            "options": [
+              "Eliminates extra list memory (uses O(1) space)",
+              "Reduces time complexity to O(log n)",
+              "Allows negative inputs automatically",
+              "Makes the loop run in parallel"
+            ],
+            "answer": 0,
+            "explanation": "Keeping only the most recent common factor avoids storing all common factors in a list, reducing space from O(min(m, n)) to O(1).",
+            "certificationTip": "Space optimization by keeping a single running variable is a standard theme."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w1-c2-m1",
+            "question": "What is the output of this backward-scanning gcd implementation for gcd(15, 28)?",
+            "code": "def gcd(m, n):\n    i = min(m, n)\n    steps = 0\n    while i > 0:\n        steps += 1\n        if m % i == 0 and n % i == 0:\n            return (i, steps)\n        i -= 1",
+            "options": ["(1, 15)", "(1, 28)", "(1, 14)", "(3, 5)"],
+            "answer": 0,
+            "explanation": "15 and 28 are coprime (gcd = 1). Starting from i = 15 down to i = 1 takes 15 loop iterations.",
+            "certificationTip": "Coprime inputs represent the worst case for backward scanning."
+          },
+          {
+            "id": "w1-c2-m2",
+            "question": "In the forward scan using mrcf = 1, why is it safe to start the loop at i = 2 instead of i = 1?",
+            "code": "",
+            "options": [
+              "Because 1 divides every positive integer, so mrcf initialized to 1 already covers i = 1",
+              "Because 1 is not a valid divisor in Python",
+              "Because gcd is always at least 2",
+              "Because range(2, min(m, n)) includes 1 automatically"
+            ],
+            "answer": 0,
+            "explanation": "Initializing mrcf = 1 guarantees that if no larger common factor exists, 1 is returned.",
+            "certificationTip": "Look closely at initial variable values before loops."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w1-c2-h1",
+            "question": "For which pair (m, n) does backward scanning take FEWER iterations than forward scanning with mrcf, assuming m, n > 1?",
+            "code": "",
+            "options": [
+              "m = 1000, n = 1000",
+              "m = 1000, n = 1001",
+              "m = 997, n = 991",
+              "m = 100, n = 101"
+            ],
+            "answer": 0,
+            "explanation": "When m = n = 1000, backward scanning starts at 1000 and terminates in 1 step! Forward scanning always checks all 1000 values.",
+            "certificationTip": "Backward scan has O(1) best case when m divides n or m == n, while worst case remains O(min(m, n))."
+          },
+          {
+            "id": "w1-c2-h2",
+            "question": "Find the bug in this attempted backward-scan gcd function:",
+            "code": "def gcd(m, n):\n    i = min(m, n)\n    while i > 0:\n        if m % i == 0 and n % i == 0:\n            return i\n        i = i - 1\n    return 1",
+            "options": [
+              "There is no bug for positive integers m, n > 0",
+              "It enters an infinite loop when gcd is 1",
+              "It misses the case where m == n",
+              "It returns None whenever m < n"
+            ],
+            "answer": 0,
+            "explanation": "For all positive integers m, n >= 1, i decrements by 1 and will at latest hit i = 1 where both m % 1 == 0 and n % 1 == 0 are True, returning 1.",
+            "certificationTip": "Don't assume every 'find the bug' question has an error — verify carefully!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w1-c3",
+      "classNumber": 3,
+      "title": "Euclid's algorithm for gcd",
+      "duration": "26 min",
+      "keyConcepts": ["Divisor property d|m and d|n => d|(m-n)", "Subtraction Euclid", "Modulo Euclid", "O(log(min(m, n)))"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w1-c3-e1",
+            "question": "Euclid's algorithm relies on which key mathematical identity for m >= n > 0?",
+            "code": "",
+            "options": [
+              "gcd(m, n) = gcd(n, m % n)",
+              "gcd(m, n) = gcd(m + n, m * n)",
+              "gcd(m, n) = gcd(m // 2, n // 2)",
+              "gcd(m, n) = m - n"
+            ],
+            "answer": 0,
+            "explanation": "Any common divisor of m and n also divides m % n, and vice versa, so gcd(m, n) = gcd(n, m % n).",
+            "certificationTip": "Base case is when the second argument becomes 0: gcd(m, 0) = m."
+          },
+          {
+            "id": "w1-c3-e2",
+            "question": "In Euclid's remainder algorithm, what is returned when n == 0?",
+            "code": "",
+            "options": ["m", "0", "1", "n"],
+            "answer": 0,
+            "explanation": "Every positive integer divides 0, so the greatest common divisor of m and 0 is m.",
+            "certificationTip": "Remember gcd(m, 0) = m."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w1-c3-m1",
+            "question": "Trace Euclid's remainder algorithm for gcd(101, 2). What sequence of (m, n) pairs is visited before returning?",
+            "code": "def gcd(m, n):\n    if m < n:\n        (m, n) = (n, m)\n    while m % n != 0:\n        (m, n) = (n, m % n)\n    return n",
+            "options": [
+              "(101, 2) -> (2, 1) -> returns 1",
+              "(101, 2) -> (99, 2) -> ... -> returns 1",
+              "(101, 2) -> (2, 0) -> returns 2",
+              "(101, 2) -> (1, 2) -> returns 1"
+            ],
+            "answer": 0,
+            "explanation": "101 % 2 = 1 != 0, so (m, n) becomes (2, 1). Then 2 % 1 == 0, loop stops and returns n = 1.",
+            "certificationTip": "Notice how quickly remainder Euclid reduces 101 and 2 compared to subtraction!"
+          },
+          {
+            "id": "w1-c3-m2",
+            "question": "Why does the remainder version of Euclid's algorithm beat the subtraction version on inputs like gcd(1000000, 1)?",
+            "code": "",
+            "options": [
+              "Subtraction takes 999,999 steps while remainder takes 1 step",
+              "Subtraction fails for odd numbers",
+              "Remainder avoids using the while loop",
+              "Subtraction uses recursion which is illegal in Python"
+            ],
+            "answer": 0,
+            "explanation": "Repeatedly subtracting 1 from 1,000,000 takes ~10^6 steps, whereas 1000000 % 1 == 0 finishes in a single check.",
+            "certificationTip": "Know the difference between O(max(m, n)) subtraction worst case and O(log n) modulo Euclid."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w1-c3-h1",
+            "question": "In Euclid's modulo algorithm, if we remove the initial 'if m < n: (m, n) = (n, m)' swap and call gcd(12, 18) with the recursive form below, what happens?",
+            "code": "def gcd(m, n):\n    if m % n == 0:\n        return n\n    return gcd(n, m % n)",
+            "options": [
+              "It works fine: the first call swaps them to gcd(18, 12) and returns 6",
+              "It raises RecursionError",
+              "It returns 12 erroneously",
+              "It returns 0"
+            ],
+            "answer": 0,
+            "explanation": "When m = 12 < n = 18, 12 % 18 = 12 != 0, so it calls gcd(18, 12). Thus one step automatically places the larger number first!",
+            "certificationTip": "Classic NPTEL insight: m % n == m when m < n, so (n, m % n) becomes (n, m)."
+          },
+          {
+            "id": "w1-c3-h2",
+            "question": "Which input pair causes the MAXIMUM number of recursive calls in Euclid's modulo algorithm among pairs with m, n <= 100?",
+            "code": "",
+            "options": [
+              "Consecutive Fibonacci numbers such as (89, 55)",
+              "Powers of 2 such as (64, 32)",
+              "Equal large numbers (100, 100)",
+              "Multiples such as (99, 3)"
+            ],
+            "answer": 0,
+            "explanation": "By Lame's Theorem, consecutive Fibonacci numbers (89, 55) make every quotient equal to 1, producing the worst-case number of steps (still O(log n)).",
+            "certificationTip": "Remember Fibonacci numbers are the worst case for Euclid's modulo algorithm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w1-c4",
+      "classNumber": 4,
+      "title": "Downloading and installing Python",
+      "duration": "15 min",
+      "keyConcepts": ["Python 3 vs Python 2", "Interpreter vs script", "Integer vs float division", "IDLE"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w1-c4-e1",
+            "question": "In Python 3, what is the result of the expression 7 / 2?",
+            "code": "",
+            "options": ["3.5", "3", "3.0", "1"],
+            "answer": 0,
+            "explanation": "In Python 3, / performs true (floating-point) division, returning 3.5. Use // for integer floor division.",
+            "certificationTip": "Python 3 changed / from integer division (Python 2) to float division."
+          },
+          {
+            "id": "w1-c4-e2",
+            "question": "Which prompt indicates the standard Python interactive interpreter shell is ready for input?",
+            "code": "",
+            "options": [">>>", "$", "#", "py>"],
+            "answer": 0,
+            "explanation": "The Python interactive REPL displays >>> as its primary prompt.",
+            "certificationTip": "Interactive mode evaluates single expressions; file mode runs saved .py scripts."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w1-c4-m1",
+            "question": "What does Python 3 evaluate 6 / 3 and 6 // 3 to, respectively?",
+            "code": "",
+            "options": ["2.0 and 2", "2 and 2", "2.0 and 2.0", "2 and 2.0"],
+            "answer": 0,
+            "explanation": "/ always returns a float (2.0), even when the division is exact, whereas // on ints returns an int (2).",
+            "certificationTip": "Watch out for int vs float types in equality and type() questions."
+          },
+          {
+            "id": "w1-c4-m2",
+            "question": "What happens in Python 3 when you execute print('Hello') vs just typing 'Hello' inside a .py script file?",
+            "code": "",
+            "options": [
+              "print('Hello') outputs Hello; bare 'Hello' produces no output when run as a script",
+              "Both print Hello when run as a script",
+              "Bare 'Hello' raises a SyntaxError",
+              "print('Hello') raises a NameError without parentheses only in Python 2"
+            ],
+            "answer": 0,
+            "explanation": "The interactive shell echoes expression values automatically, but a .py script only displays output explicitly sent via print().",
+            "certificationTip": "Scripts require print() to output results."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w1-c4-h1",
+            "question": "What is the output of the following Python 3 expressions?",
+            "code": "print(-7 // 2, -7 % 2)",
+            "options": ["-4 1", "-3 -1", "-3 1", "-4 -1"],
+            "answer": 0,
+            "explanation": "Python's // is floor division (rounds toward -infinity): floor(-3.5) = -4. Remainder satisfies a == (a // b) * b + (a % b), so -7 == (-4)*2 + 1, giving -7 % 2 == 1.",
+            "certificationTip": "Python's modulo result always takes the sign of the divisor (unlike C/Java)."
+          },
+          {
+            "id": "w1-c4-h2",
+            "question": "Why does Python 3 NOT overflow when computing 2 ** 200 compared to 32-bit C integers?",
+            "code": "",
+            "options": [
+              "Python int has arbitrary precision and grows dynamically as needed",
+              "Python automatically converts large ints to float",
+              "Python wraps integers around 2**64",
+              "Python stores all integers as strings internally"
+            ],
+            "answer": 0,
+            "explanation": "Python 3's int type supports arbitrary-precision arithmetic limited only by available memory.",
+            "certificationTip": "Useful in Week 8 comparison between Python and C."
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w1-weekend",
+    "title": "Week 1 Weekend Assessment: Algorithms & Euclid's GCD",
+    "timeLimitMinutes": 25,
+    "levels": {
+      "easy": [
+        {
+          "id": "w1-wq-e1",
+          "question": "What is the value of gcd(36, 48)?",
+          "code": "",
+          "options": ["12", "6", "24", "4"],
+          "answer": 0,
+          "explanation": "12 is the largest integer dividing both 36 and 48.",
+          "certificationTip": "Verify by checking 36/12 = 3 and 48/12 = 4 (coprime)."
+        },
+        {
+          "id": "w1-wq-e2",
+          "question": "Which operator in Python computes the remainder after division?",
+          "code": "",
+          "options": ["%", "//", "/", "**"],
+          "answer": 0,
+          "explanation": "% is the modulo (remainder) operator in Python.",
+          "certificationTip": "** is exponentiation; // is floor division."
+        },
+        {
+          "id": "w1-wq-e3",
+          "question": "In Euclid's algorithm, if m = 42 and n = 0, what is gcd(m, n)?",
+          "code": "",
+          "options": ["42", "0", "1", "Undefined"],
+          "answer": 0,
+          "explanation": "By definition, gcd(m, 0) = m for positive m.",
+          "certificationTip": "Base case of Euclid's algorithm."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w1-wq-m1",
+          "question": "How many modulo (%) operations are executed in the while loop below when calling gcd(48, 18)?",
+          "code": "def gcd(m, n):\n    while n != 0:\n        (m, n) = (n, m % n)\n    return m",
+          "options": ["3", "2", "4", "6"],
+          "answer": 0,
+          "explanation": "1st: (48, 18) -> 48%18=12 -> (18, 12). 2nd: 18%12=6 -> (12, 6). 3rd: 12%6=0 -> (6, 0). Loop ends and returns 6. Total 3 modulo ops.",
+          "certificationTip": "Count iterations carefully by writing each (m, n) state."
+        },
+        {
+          "id": "w1-wq-m2",
+          "question": "What does the following code print?",
+          "code": "def f(m, n):\n    ans = 1\n    for i in range(1, min(m, n)):\n        if m % i == 0 and n % i == 0:\n            ans = i\n    return ans\n\nprint(f(8, 16))",
+          "options": ["4", "8", "16", "1"],
+          "answer": 0,
+          "explanation": "Because range(1, 8) excludes 8, the loop only checks 1..7, so the largest common factor found is 4 instead of 8!",
+          "certificationTip": "Classic NPTEL bug-spotting pattern: missing +1 in range(1, min(m, n) + 1)."
+        },
+        {
+          "id": "w1-wq-m3",
+          "question": "In subtraction-based Euclid: while m != n: if m > n: m = m - n else: n = n - m. What happens if m = 10, n = 0?",
+          "code": "",
+          "options": [
+            "Infinite loop because n remains 0 and m stays 10",
+            "Returns 10 immediately",
+            "Returns 0",
+            "Raises ZeroDivisionError"
+          ],
+          "answer": 0,
+          "explanation": "Since m > n (10 > 0), m becomes 10 - 0 = 10 forever!",
+          "certificationTip": "Subtraction Euclid requires both m > 0 and n > 0."
+        }
+      ],
+      "hard": [
+        {
+          "id": "w1-wq-h1",
+          "question": "What does this mystery function compute for positive integers m and n?",
+          "code": "def mystery(m, n):\n    if m < n:\n        (m, n) = (n, m)\n    while m % n != 0:\n        (m, n) = (n, m % n)\n    return (m * n) // n",
+          "options": [
+            "m (from the final iteration before termination)",
+            "gcd(m, n)",
+            "lcm(m, n)",
+            "m * n"
+          ],
+          "answer": 0,
+          "explanation": "(m * n) // n simplifies to the final m in the loop (Wait: at loop exit m % n == 0, so m is a multiple of the gcd n, NOT necessarily the original m!). Specifically it returns the second-to-last remainder in Euclid's sequence.",
+          "certificationTip": "Watch whether variables m and n were overwritten inside the loop!"
+        },
+        {
+          "id": "w1-wq-h2",
+          "question": "If a Python function computes lcm(m, n) using gcd(m, n), which expression avoids float conversion?",
+          "code": "",
+          "options": [
+            "(m * n) // gcd(m, n)",
+            "(m * n) / gcd(m, n)",
+            "m // (n * gcd(m, n))",
+            "gcd(m, n) // (m * n)"
+          ],
+          "answer": 0,
+          "explanation": "Since gcd(m, n) always divides m * n evenly, // gives the exact integer LCM without converting to float.",
+          "certificationTip": "Use // instead of / when integer type is required."
+        },
+        {
+          "id": "w1-wq-h3",
+          "question": "Suppose gcd_count(m, n) counts steps of modulo Euclid. For m = 34, n = 21 (consecutive Fibonacci numbers), how many remainder steps until n becomes 0?",
+          "code": "",
+          "options": ["7", "5", "6", "8"],
+          "answer": 0,
+          "explanation": "(34,21)->(21,13)->(13,8)->(8,5)->(5,3)->(3,2)->(2,1)->(1,0). Count the transitions: 13, 8, 5, 3, 2, 1, 0 = 7 remainder steps.",
+          "certificationTip": "Write out every single step for Fibonacci trace questions!"
+        }
+      ]
+    }
+  }
+}

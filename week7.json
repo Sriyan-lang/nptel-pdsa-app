@@ -1,0 +1,519 @@
+{
+  "week": 7,
+  "title": "Abstract Data Types, Classes, Linked Lists & Search Trees",
+  "summary": "Object-oriented Python (self, __init__, __str__, __add__), implementing user-defined linked lists, and Binary Search Trees (find, insert, delete, balancing).",
+  "examWeight": "High Weight (~14% of exam)",
+  "cheatSheet": [
+    {
+      "heading": "Classes, Objects & Special Methods",
+      "points": [
+        "`__init__(self, ...)` initializes new object attributes; `self` refers to the instance.",
+        "`__str__(self)` controls `str(obj)` and `print(obj)`; `__add__(self, other)` overloads `+`.",
+        "Instance attributes (`self.x`) belong to one object; class attributes belong to the class and are shared across instances."
+      ]
+    },
+    {
+      "heading": "User-Defined Linked Lists & BSTs",
+      "points": [
+        "Linked List: `append` at tail is O(n) without a tail pointer (O(1) at head via `insert`).",
+        "Deleting a node from a linked list copies/relinks `self.value = self.next.value; self.next = self.next.next` in NPTEL's Node design!",
+        "BST invariant: left subtree < node.value < right subtree.",
+        "BST Inorder traversal (left, root, right) ALWAYS visits elements in sorted ascending order!",
+        "BST Delete with 2 children: replace with `maxval(left)` (inorder predecessor) or `minval(right)` (inorder successor) and delete that leaf/single-child node.",
+        "Unbalanced BST worst-case height is O(n) (e.g. inserting sorted keys); height-balanced BST (AVL/Red-Black) keeps height O(log n)."
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "w7-c1",
+      "classNumber": 1,
+      "title": "Abstract datatypes, classes and objects",
+      "duration": "18 min",
+      "keyConcepts": ["ADT interface vs implementation", "Encapsulation", "Point(x, y) ADT", "Polar vs Cartesian representation"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w7-c1-e1",
+            "question": "What is an Abstract Data Type (ADT)?",
+            "code": "",
+            "options": [
+              "A specification of data and the operations allowed on it, independent of internal implementation",
+              "A built-in Python keyword for lists",
+              "A binary file stored on disk",
+              "A syntax error in Python"
+            ],
+            "answer": 0,
+            "explanation": "An ADT separates the public interface (what operations exist) from how data is represented internally.",
+            "certificationTip": "For example, a Queue ADT can be implemented using a circular array or a linked list."
+          },
+          {
+            "id": "w7-c1-e2",
+            "question": "In the lecture's 2D `Point` example, why is separating the interface (`translate`, `odistance`) from internal fields (`x, y` vs `r, theta`) valuable?",
+            "code": "",
+            "options": [
+              "Users of `Point` don't break if the internal representation switches between Cartesian and Polar",
+              "Python refuses to run without Polar coordinates",
+              "It eliminates the need for functions",
+              "It makes integers mutable"
+            ],
+            "answer": 0,
+            "explanation": "Encapsulation ensures client code depending only on public methods keeps working even if internal storage changes.",
+            "certificationTip": "ADTs hide representation details behind clean methods."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w7-c1-m1",
+            "question": "Which statement best distinguishes a `class` from an `object` (instance)?",
+            "code": "",
+            "options": [
+              "A class is a blueprint/template defining attributes and methods; an object is a concrete instance created from that class",
+              "An object is a blueprint and a class is a single number",
+              "Classes exist only at runtime while objects exist only in comments",
+              "There is no difference in Python"
+            ],
+            "answer": 0,
+            "explanation": "Each call `Point(3, 4)` instantiates a distinct object following the `Point` class template.",
+            "certificationTip": "Think: `list` is the class; `[1, 2]` is an object (instance) of `list`."
+          },
+          {
+            "id": "w7-c1-m2",
+            "question": "Suppose `Stack` ADT guarantees `push` and `pop` in O(1) time. Which Python representation satisfies this ADT contract?",
+            "code": "",
+            "options": [
+              "Python list pushing/popping at the RIGHT end (`append` / `pop`)",
+              "Python list pushing/popping at index 0 (`insert(0, x)` / `pop(0)`)",
+              "Sorting the list on every push",
+              "Searching linearly before every pop"
+            ],
+            "answer": 0,
+            "explanation": "Appending/popping at the end of a Python list is O(1), whereas index 0 shifts all elements in O(n).",
+            "certificationTip": "Choosing the right representation preserves ADT performance guarantees."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w7-c1-h1",
+            "question": "If a `Point` class switches internal storage from `(self.x, self.y)` to `(self.r, self.theta)` while keeping `translate(dx, dy)` and `odistance()`, what happens to `odistance()`'s complexity?",
+            "code": "",
+            "options": [
+              "It becomes trivial O(1): simply `return self.r` (no square root needed!), while `translate()` now computes trig/coords",
+              "Both become O(n)",
+              "Neither method can be implemented in Polar coordinates",
+              "odistance() becomes O(n^2)"
+            ],
+            "answer": 0,
+            "explanation": "In polar coordinates `(r, theta)`, distance from origin is just `self.r`, whereas translating by `(dx, dy)` requires converting to Cartesian and back.",
+            "certificationTip": "Different internal representations trade off costs of different ADT operations!"
+          },
+          {
+            "id": "w7-c1-h2",
+            "question": "Why does Python rely on convention (leading underscore `_x`) rather than strict compiler-enforced `private` keywords like C++/Java?",
+            "code": "",
+            "options": [
+              "Python allows direct attribute access dynamically, using `_name` to signal internal implementation details by convention",
+              "Python cannot define methods on classes",
+              "Python automatically encrypts all attributes",
+              "Python classes cannot hold data"
+            ],
+            "answer": 0,
+            "explanation": "Python follows 'we are all consenting adults': `_attr` signals private-by-convention (and `__attr` invokes name mangling).",
+            "certificationTip": "Remember `self` is passed explicitly as the first parameter of every instance method."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w7-c2",
+      "classNumber": 2,
+      "title": "Classes and objects in Python",
+      "duration": "23 min",
+      "keyConcepts": ["__init__ and self", "__str__ and __add__", "Operator overloading", "Instance vs class attributes"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w7-c2-e1",
+            "question": "What is the purpose of `__init__(self, ...)` in a Python class?",
+            "code": "",
+            "options": [
+              "Constructor/initializer method called automatically when a new instance is created",
+              "Destructor called when an object is deleted",
+              "Method that converts the object to a string for print()",
+              "Method that overloads the == operator"
+            ],
+            "answer": 0,
+            "explanation": "`__init__` initializes the newly allocated object's attributes right after creation.",
+            "certificationTip": "`__init__` must NOT return a value (implicitly returns None)."
+          },
+          {
+            "id": "w7-c2-e2",
+            "question": "Which special method lets `print(p)` display a custom formatted string for a user-defined object `p`?",
+            "code": "",
+            "options": ["__str__(self)", "__init__(self)", "__add__(self)", "__len__(self)"],
+            "answer": 0,
+            "explanation": "`print(p)` and `str(p)` call `p.__str__()`.",
+            "certificationTip": "`__str__` must return a `str` object."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w7-c2-m1",
+            "question": "What is printed by the following class code?",
+            "code": "class Point:\n    def __init__(self, x=0, y=0):\n        self.x = x\n        self.y = y\n    def __add__(self, other):\n        return Point(self.x + other.x, self.y + other.y)\n    def __str__(self):\n        return f'({self.x},{self.y})'\n\np1 = Point(2, 3)\np2 = Point(4, 1)\nprint(p1 + p2)",
+            "options": ["(6,4)", "(2,3)(4,1)", "TypeError", "(8,3)"],
+            "answer": 0,
+            "explanation": "`p1 + p2` invokes `p1.__add__(p2)`, returning `Point(6, 4)`. Then `print(...)` calls `__str__()` -> `(6,4)`.",
+            "certificationTip": "`a + b` translates to `a.__add__(b)`."
+          },
+          {
+            "id": "w7-c2-m2",
+            "question": "What happens if you omit `self` in a method definition `def show(): print('hi')` inside `class A:` and call `a = A(); a.show()`?",
+            "code": "",
+            "options": [
+              "TypeError: A.show() takes 0 positional arguments but 1 was given",
+              "Prints 'hi'",
+              "SyntaxError",
+              "NameError"
+            ],
+            "answer": 0,
+            "explanation": "Calling `a.show()` automatically passes the instance `a` as the 1st positional argument, so `show()` expecting 0 args raises TypeError!",
+            "certificationTip": "Always include `self` as the first parameter of instance methods."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w7-c2-h1",
+            "question": "Watch out for class vs instance attributes! What does this output?",
+            "code": "class Bag:\n    items = []\n    def add(self, x):\n        self.items.append(x)\n\nb1 = Bag()\nb2 = Bag()\nb1.add(1)\nb2.add(2)\nprint(b1.items, b2.items)",
+            "options": [
+              "[1, 2] [1, 2]",
+              "[1] [2]",
+              "[1] [1, 2]",
+              "AttributeError"
+            ],
+            "answer": 0,
+            "explanation": "`items = []` defined at class body level is a SHARED class attribute! Both `b1` and `b2` append to the same list `[1, 2]` unless initialized as `self.items = []` inside `__init__`.",
+            "certificationTip": "Mutable class attributes are shared across ALL instances — always initialize mutable fields inside `__init__`!"
+          },
+          {
+            "id": "w7-c2-h2",
+            "question": "What is the output of:",
+            "code": "class Box:\n    def __init__(self, v):\n        self.v = v\n\nb1 = Box(5)\nb2 = Box(5)\nprint(b1 == b2, b1.v == b2.v)",
+            "options": ["False True", "True True", "False False", "TypeError"],
+            "answer": 0,
+            "explanation": "Without defining `__eq__`, `==` on custom class instances defaults to object identity (`b1 is b2`), which is False; `b1.v == b2.v` compares 5 == 5 (True).",
+            "certificationTip": "Override `__eq__(self, other)` to define value equality on custom classes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w7-c3",
+      "classNumber": 3,
+      "title": "User defined lists",
+      "duration": "24 min",
+      "keyConcepts": ["Linked list Node class", "isempty()", "append() & insert()", "delete() by value"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w7-c3-e1",
+            "question": "In NPTEL's `Node` class for a singly linked list (`self.value`, `self.next`), how is an empty list represented?",
+            "code": "",
+            "options": [
+              "self.value = None and self.next = None",
+              "self.value = 0 and self.next = 0",
+              "self.value = []",
+              "self.next = self"
+            ],
+            "answer": 0,
+            "explanation": "In Prof. Mukund's implementation, a dummy/empty head node has `self.value == None` (so `isempty()` returns `self.value == None`).",
+            "certificationTip": "Knowing NPTEL's exact `Node` convention (`self.value == None` for empty) is crucial for Week 7 questions!"
+          },
+          {
+            "id": "w7-c3-e2",
+            "question": "What is the time complexity of `insert(v)` at the HEAD (front) of a singly linked list?",
+            "code": "",
+            "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
+            "answer": 0,
+            "explanation": "Inserting at the front only updates a constant number of node pointers without shifting elements -> O(1).",
+            "certificationTip": "In NPTEL's `Node` without dummy external head pointer, `insert(v)` swaps `self.value` and `v` into a new node `newnode` in O(1)!"
+          }
+        ],
+        "medium": [
+          {
+            "id": "w7-c3-m1",
+            "question": "Why does NPTEL's `Node.insert(v)` create a `newnode = Node(self.value)`, link `newnode.next = self.next`, and set `self.value = v; self.next = newnode`?",
+            "code": "",
+            "options": [
+              "So callers holding a reference to the head `Node` object don't need to reassign `head = head.insert(v)`!",
+              "Because Python cannot link nodes forward",
+              "To sort the list automatically",
+              "To double the length of the list"
+            ],
+            "answer": 0,
+            "explanation": "By keeping the head `Node` object at the same memory identity and shifting its old value into `newnode`, external references to `head` stay valid!",
+            "certificationTip": "Brilliant NPTEL design trick: keep the head object fixed and shift its contents!"
+          },
+          {
+            "id": "w7-c3-m2",
+            "question": "In a singly linked list without a tail pointer, what is the time complexity of `append(v)` (inserting at the end) on a list of length `n`?",
+            "code": "",
+            "options": ["O(n)", "O(1)", "O(log n)", "O(n log n)"],
+            "answer": 0,
+            "explanation": "Without a tail pointer, `append` must traverse all `n` nodes from head to find the last node (`while temp.next != None:`), taking O(n) time.",
+            "certificationTip": "Recursive `append(v)` also traverses O(n) nodes and hits recursion limit for long lists!"
+          }
+        ],
+        "hard": [
+          {
+            "id": "w7-c3-h1",
+            "question": "In NPTEL's `Node.delete(v)` for a single-element list `[5]`, what happens when `delete(5)` is called?",
+            "code": "if self.value == v:\n    if self.next == None:\n        self.value = None\n    else:\n        self.value = self.next.value\n        self.next = self.next.next",
+            "options": [
+              "self.value is set to None (turning the head node back into an empty list!)",
+              "Raises AttributeError on None.value",
+              "Deletes the head object from Python memory",
+              "Leaves self.value as 5"
+            ],
+            "answer": 0,
+            "explanation": "When the only element is at the head (`self.next == None`), setting `self.value = None` properly restores the empty-list invariant!",
+            "certificationTip": "Notice the two subcases when deleting `self`: `self.next == None` (becomes empty) vs `self.next != None` (copies next node's value & pointer)."
+          },
+          {
+            "id": "w7-c3-h2",
+            "question": "Why does deleting a node `temp.next` (when `temp.next.value == v`) work as `temp.next = temp.next.next`?",
+            "code": "",
+            "options": [
+              "It bypasses the target node, and Python's garbage collector reclaims the unreferenced node automatically",
+              "It leaks memory permanently in Python",
+              "It reverses the rest of the list",
+              "It deletes two nodes at once"
+            ],
+            "answer": 0,
+            "explanation": "Once nothing points to the bypassed node, Python automatically frees it (unlike C where `free()` is manual).",
+            "certificationTip": "Remember to `return` immediately after deleting the first match if only one occurrence should be deleted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "w7-c4",
+      "classNumber": 4,
+      "title": "Search trees",
+      "duration": "26 min",
+      "keyConcepts": ["BST property", "find, insert, delete", "Inorder traversal", "Balanced trees O(log n)"],
+      "levels": {
+        "easy": [
+          {
+            "id": "w7-c4-e1",
+            "question": "Which traversal of a Binary Search Tree (BST) outputs all keys in ASCENDING sorted order?",
+            "code": "",
+            "options": [
+              "Inorder (Left, Root, Right)",
+              "Preorder (Root, Left, Right)",
+              "Postorder (Left, Right, Root)",
+              "Level-order (BFS)"
+            ],
+            "answer": 0,
+            "explanation": "Because every key in `left` < `root.value` < every key in `right`, visiting Left -> Root -> Right yields sorted ascending order.",
+            "certificationTip": "Inorder of BST = sorted list!"
+          },
+          {
+            "id": "w7-c4-e2",
+            "question": "Where is the MAXIMUM element located in a non-empty Binary Search Tree?",
+            "code": "",
+            "options": [
+              "The rightmost node (following `.right` until `.right` is empty)",
+              "The leftmost node",
+              "Always at the root",
+              "At depth 1"
+            ],
+            "answer": 0,
+            "explanation": "Larger values always go right, so walking `.right` until no right child exists finds `maxval()`.",
+            "certificationTip": "Minimum = keep going left; Maximum = keep going right."
+          }
+        ],
+        "medium": [
+          {
+            "id": "w7-c4-m1",
+            "question": "If you insert the numbers `[10, 20, 30, 40, 50]` in that exact sorted order into an initially empty standard (unbalanced) BST, what is the height/shape of the tree and lookup time?",
+            "code": "",
+            "options": [
+              "A right-skewed chain of height O(n), giving O(n) worst-case lookup!",
+              "A perfectly balanced tree of height O(log n)",
+              "A complete binary heap",
+              "Lookup takes O(1)"
+            ],
+            "answer": 0,
+            "explanation": "Each key is greater than all previous keys, so every insertion attaches to the right child, creating a linked list of length n!",
+            "certificationTip": "This is why height-balanced BSTs (AVL / Red-Black) are needed to guarantee O(log n)!"
+          },
+          {
+            "id": "w7-c4-m2",
+            "question": "When deleting a node `v` from a BST that has BOTH a left child and a right child, what can replace `v` while preserving the BST property?",
+            "code": "",
+            "options": [
+              "Either `maxval(v.left)` (inorder predecessor) or `minval(v.right)` (inorder successor)",
+              "Always `v.left` directly regardless of grandchildren",
+              "The root of the entire tree",
+              "Any leaf node in the tree"
+            ],
+            "answer": 0,
+            "explanation": "`maxval(v.left)` is >= everything else in `v.left` and < everything in `v.right`, preserving the BST invariant cleanly.",
+            "certificationTip": "NPTEL's BST `delete()` uses `maxval(self.left)` (and then deletes that value from `self.left`)."
+          }
+        ],
+        "hard": [
+          {
+            "id": "w7-c4-h1",
+            "question": "Insert `[50, 30, 70, 20, 40, 60, 80]` into an empty BST, then delete `50` using NPTEL's `maxval(left)` strategy. Which key becomes the new root?",
+            "code": "",
+            "options": ["40", "60", "30", "70"],
+            "answer": 0,
+            "explanation": "Left subtree of 50 contains {30, 20, 40}. The maximum in the left subtree (`maxval(left)`) is `40`, so `40` replaces `50` as the new root!",
+            "certificationTip": "Wait: if the question instead said inorder successor (`minval(right)`), it would be `60` — read which convention is specified!"
+          },
+          {
+            "id": "w7-c4-h2",
+            "question": "In a height-balanced BST (like an AVL tree), how much can the heights of the left and right subtrees of any node differ, and how is balance restored after insert/delete?",
+            "code": "",
+            "options": [
+              "Height difference is at most 1; restored in O(log n) via local tree rotations",
+              "Height difference must be exactly 0; restored by rebuilding the whole tree in O(n)",
+              "Height difference can be up to n/2",
+              "Balanced BSTs only allow 1 child per node"
+            ],
+            "answer": 0,
+            "explanation": "AVL trees maintain `|height(left) - height(right)| <= 1` at every node using O(1) single/double rotations along the path back to the root, keeping height O(log n).",
+            "certificationTip": "Rotations preserve the inorder sequence (BST property) while fixing height imbalance!"
+          }
+        ]
+      }
+    }
+  ],
+  "weekendQuiz": {
+    "id": "w7-weekend",
+    "title": "Week 7 Weekend Assessment: Classes, Linked Lists & BSTs",
+    "timeLimitMinutes": 35,
+    "levels": {
+      "easy": [
+        {
+          "id": "w7-wq-e1",
+          "question": "In Python, what is the conventional name of the first parameter of every instance method referring to the object itself?",
+          "code": "",
+          "options": ["self", "this", "obj", "cls"],
+          "answer": 0,
+          "explanation": "By convention, `self` is the first parameter of instance methods.",
+          "certificationTip": "Java/C++ use `this`; Python uses `self` explicitly."
+        },
+        {
+          "id": "w7-wq-e2",
+          "question": "In a BST, where are all values LESS than the root stored?",
+          "code": "",
+          "options": [
+            "In the left subtree",
+            "In the right subtree",
+            "At the root's parent",
+            "Only in leaf nodes"
+          ],
+          "answer": 0,
+          "explanation": "BST invariant: all keys in left subtree < root < all keys in right subtree.",
+          "certificationTip": "Every subtree of a BST is itself a valid BST."
+        },
+        {
+          "id": "w7-wq-e3",
+          "question": "Which special method overloads the `+` operator in a Python class?",
+          "code": "",
+          "options": ["__add__", "__plus__", "__sum__", "__str__"],
+          "answer": 0,
+          "explanation": "`__add__(self, other)` implements `a + b`.",
+          "certificationTip": "`__mul__` is `*`, `__eq__` is `==`, `__lt__` is `<`."
+        }
+      ],
+      "medium": [
+        {
+          "id": "w7-wq-m1",
+          "question": "What is the time complexity of `find(v)` in a height-balanced BST vs an unbalanced BST of `n` nodes in the WORST case?",
+          "code": "",
+          "options": [
+            "Balanced: O(log n); Unbalanced: O(n)",
+            "Both O(log n)",
+            "Both O(n)",
+            "Balanced: O(1); Unbalanced: O(log n)"
+          ],
+          "answer": 0,
+          "explanation": "A balanced BST guarantees O(log n) height, whereas an unbalanced BST can degenerate into a skewed chain of height n.",
+          "certificationTip": "Height of tree = worst-case find/insert/delete cost."
+        },
+        {
+          "id": "w7-wq-m2",
+          "question": "What is the output of:",
+          "code": "class Counter:\n    def __init__(self, c=0):\n        self.c = c\n    def inc(self):\n        self.c += 1\n\na = Counter(5)\nb = a\nb.inc()\nprint(a.c, b.c)",
+          "options": ["6 6", "5 6", "5 5", "6 5"],
+          "answer": 0,
+          "explanation": "User-defined class instances are MUTABLE, and `b = a` makes `b` an alias to the same `Counter` object! Calling `b.inc()` mutates `self.c` to 6 for both `a` and `b`.",
+          "certificationTip": "`b = a` aliases objects — `a.c` and `b.c` both read 6."
+        },
+        {
+          "id": "w7-wq-m3",
+          "question": "What is the inorder traversal of the BST created by inserting `[15, 10, 20, 8, 12, 25]` in order?",
+          "code": "",
+          "options": [
+            "[8, 10, 12, 15, 20, 25]",
+            "[15, 10, 8, 12, 20, 25]",
+            "[8, 12, 10, 25, 20, 15]",
+            "[15, 10, 20, 8, 12, 25]"
+          ],
+          "answer": 0,
+          "explanation": "Inorder traversal of any BST always yields its elements in sorted ascending order: `[8, 10, 12, 15, 20, 25]`.",
+          "certificationTip": "Shortcut: for BST inorder, just sort the unique keys!"
+        }
+      ],
+      "hard": [
+        {
+          "id": "w7-wq-h1",
+          "question": "Why does inserting `n` numbers in random order into a standard BST take O(n log n) total expected time, whereas inserting them in sorted order takes O(n^2)?",
+          "code": "",
+          "options": [
+            "Random order yields expected O(log n) height so n inserts take O(n log n); sorted order builds a chain of height i at step i, summing 1+2+...+n = O(n^2)",
+            "Sorted order triggers Python recursion errors before O(n)",
+            "Random order uses hashing",
+            "Sorted order takes O(n) total"
+          ],
+          "answer": 0,
+          "explanation": "Notice the parallel with Quicksort! A random BST mirrors random-pivot Quicksort (O(n log n) expected), while sorted insertion mirrors worst-case Quicksort (O(n^2)).",
+          "certificationTip": "Prof. Mukund highlights the deep structural analogy between BSTs and Quicksort!"
+        },
+        {
+          "id": "w7-wq-h2",
+          "question": "In NPTEL's `Tree` (BST) class where an empty node has `self.value = None` and `self.left = None, self.right = None`, what happens when `insert(v)` reaches an empty leaf node?",
+          "code": "",
+          "options": [
+            "Sets `self.value = v`, `self.left = Tree()`, and `self.right = Tree()`",
+            "Sets `self.left = None` and leaves children undefined",
+            "Raises ValueError",
+            "Replaces the root"
+          ],
+          "answer": 0,
+          "explanation": "Every non-empty node in NPTEL's `Tree` class gets two empty `Tree()` child objects (`left` and `right`) so recursive calls on children never hit `NoneType` errors.",
+          "certificationTip": "Empty sentinel `Tree()` objects simplify recursive `find`, `insert`, and `inorder` code."
+        },
+        {
+          "id": "w7-wq-h3",
+          "question": "Which sequence of keys CANNOT be the search path for finding key `35` in a valid BST?",
+          "code": "",
+          "options": [
+            "10 -> 50 -> 20 -> 60 -> 35",
+            "10 -> 50 -> 20 -> 40 -> 35",
+            "60 -> 20 -> 40 -> 30 -> 35",
+            "50 -> 25 -> 40 -> 30 -> 35"
+          ],
+          "answer": 0,
+          "explanation": "After visiting `50` and turning LEFT to `20` (because 35 < 50), EVERY subsequent node in that subtree MUST be < 50! Visiting `60` after turning left from `50` violates the BST invariant!",
+          "certificationTip": "Classic gate/NPTEL BST validity question: check min/max bounds narrowed by every left/right turn!"
+        }
+      ]
+    }
+  }
+}
